@@ -1,0 +1,2513 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="theme-color" content="#FF9500"/>
+<title>Bitácora de Tueste</title>
+<link rel="manifest" href="manifest.json"/>
+<style>
+/* ===== DESIGN TOKENS ===== */
+:root {
+  --bg:#F2F2F7;
+  --surface:#FFFFFF;
+  --surface2:#F2F2F7;
+  --surface3:#E5E5EA;
+  --sep:rgba(60,60,67,0.29);
+  --accent:#FF9500;
+  --accent-tint:rgba(255,149,0,.12);
+  --accent-text:#C87000;
+  --blue:#007AFF;
+  --green:#34C759;
+  --red:#FF3B30;
+  --text:#000;
+  --text2:rgba(60,60,67,.6);
+  --text3:rgba(60,60,67,.3);
+  --radius-lg:20px;
+  --radius-md:14px;
+  --radius-sm:10px;
+  --font:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',system-ui,sans-serif;
+}
+html.theme-light {
+  --bg:#F2F2F7;
+  --surface:#FFFFFF;
+  --surface2:#F2F2F7;
+  --surface3:#E5E5EA;
+  --sep:rgba(60,60,67,0.29);
+  --accent:#FF9500;
+  --accent-tint:rgba(255,149,0,.12);
+  --accent-text:#C87000;
+  --blue:#007AFF;
+  --green:#34C759;
+  --red:#FF3B30;
+  --text:#000;
+  --text2:rgba(60,60,67,.6);
+  --text3:rgba(60,60,67,.3);
+}
+@media (prefers-color-scheme:dark){
+  :root {
+    --bg:#000;
+    --surface:#1C1C1E;
+    --surface2:#2C2C2E;
+    --surface3:#3A3A3C;
+    --sep:rgba(84,84,88,.65);
+    --accent:#FF9F0A;
+    --accent-tint:rgba(255,159,10,.15);
+    --accent-text:#FF9F0A;
+    --blue:#0A84FF;
+    --green:#32D74B;
+    --red:#FF453A;
+    --text:#FFF;
+    --text2:rgba(235,235,245,.6);
+    --text3:rgba(235,235,245,.18);
+  }
+}
+html.theme-dark {
+  --bg:#000;
+  --surface:#1C1C1E;
+  --surface2:#2C2C2E;
+  --surface3:#3A3A3C;
+  --sep:rgba(84,84,88,.65);
+  --accent:#FF9F0A;
+  --accent-tint:rgba(255,159,10,.15);
+  --accent-text:#FF9F0A;
+  --blue:#0A84FF;
+  --green:#32D74B;
+  --red:#FF453A;
+  --text:#FFF;
+  --text2:rgba(235,235,245,.6);
+  --text3:rgba(235,235,245,.18);
+}
+
+/* ===== RESET & BASE ===== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{font-family:var(--font);font-size:16px;-webkit-text-size-adjust:100%;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  min-height:100dvh;
+  overscroll-behavior:none;
+  -webkit-font-smoothing:antialiased;
+}
+input,select,textarea,button{font-family:var(--font);}
+button{cursor:pointer;border:none;background:none;}
+
+/* ===== HEADER ===== */
+.app-header{
+  position:sticky;top:0;z-index:100;
+  background:rgba(242,242,247,.85);
+  backdrop-filter:saturate(180%) blur(20px);
+  -webkit-backdrop-filter:saturate(180%) blur(20px);
+  border-bottom:0.5px solid var(--sep);
+  padding:12px 20px 10px;
+  padding-top:calc(12px + env(safe-area-inset-top));
+  display:flex;align-items:center;justify-content:space-between;
+}
+html.theme-dark .app-header{background:rgba(28,28,30,.85);}
+@media (prefers-color-scheme:dark){
+  .app-header{background:rgba(28,28,30,.85);}
+}
+.app-header-title{
+  font-size:17px;font-weight:600;letter-spacing:-.4px;
+}
+.app-header-actions{display:flex;gap:8px;align-items:center;}
+.hdr-btn{
+  width:34px;height:34px;border-radius:50%;
+  background:var(--surface3);
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;transition:opacity .15s;
+}
+.hdr-btn:active{opacity:.6;}
+
+/* ===== TAB BAR ===== */
+.tab-bar{
+  position:fixed;bottom:0;left:0;right:0;z-index:100;
+  height:calc(83px + env(safe-area-inset-bottom));
+  background:rgba(242,242,247,.92);
+  backdrop-filter:saturate(180%) blur(20px);
+  -webkit-backdrop-filter:saturate(180%) blur(20px);
+  border-top:0.5px solid var(--sep);
+  display:flex;align-items:flex-start;justify-content:space-around;
+  padding:8px 0 0;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+html.theme-dark .tab-bar{background:rgba(28,28,30,.92);}
+@media (prefers-color-scheme:dark){
+  .tab-bar{background:rgba(28,28,30,.92);}
+}
+.tab-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:4px 8px;border-radius:var(--radius-sm);
+  color:var(--text2);transition:color .2s;
+  -webkit-tap-highlight-color:transparent;
+}
+.tab-item.active{color:var(--accent);}
+.tab-icon{font-size:22px;line-height:1;}
+.tab-label{font-size:10px;font-weight:500;letter-spacing:.1px;}
+
+/* ===== SCROLL CONTAINER ===== */
+.pages-wrap{
+  padding-bottom:calc(83px + env(safe-area-inset-bottom) + 8px);
+}
+.page{display:none;}
+.page.active{display:block;}
+
+/* ===== SECTION LAYOUT ===== */
+.ios-section{
+  background:var(--surface);
+  border-radius:var(--radius-lg);
+  box-shadow:0 1px 0 rgba(0,0,0,.04),0 2px 12px rgba(0,0,0,.06);
+  margin:0 16px 16px;
+  overflow:hidden;
+}
+.section-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 16px 10px;
+}
+.section-title{
+  font-size:13px;font-weight:600;text-transform:uppercase;
+  letter-spacing:.6px;color:var(--text2);
+}
+.section-sub{font-size:13px;font-weight:500;color:var(--text2);}
+
+/* ===== FORM ROWS ===== */
+.form-row{
+  display:flex;align-items:center;
+  padding:11px 16px;
+  border-bottom:0.5px solid var(--sep);
+  gap:10px;
+  min-height:44px;
+}
+.form-row:last-child{border-bottom:none;}
+.row-label{
+  font-size:15px;color:var(--text);
+  flex:0 0 auto;min-width:110px;
+}
+.row-value{
+  flex:1;text-align:right;
+  font-size:15px;color:var(--text2);
+}
+.form-input{
+  flex:1;text-align:right;
+  border:none;background:transparent;
+  font-size:15px;color:var(--text);
+  outline:none;
+  font-family:var(--font);
+}
+.form-input::placeholder{color:var(--text3);}
+.form-select{
+  flex:1;text-align:right;
+  border:none;background:transparent;
+  font-size:15px;color:var(--text);
+  outline:none;
+  font-family:var(--font);
+  -webkit-appearance:none;appearance:none;
+  cursor:pointer;
+}
+.form-textarea{
+  width:100%;border:none;background:transparent;
+  font-size:15px;color:var(--text);
+  outline:none;resize:none;
+  font-family:var(--font);
+  line-height:1.5;
+  padding:11px 16px;
+}
+.form-textarea::placeholder{color:var(--text3);}
+
+/* ===== BUTTONS ===== */
+.btn-primary{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  background:var(--accent);color:#fff;
+  border-radius:100px;
+  padding:10px 20px;
+  font-size:15px;font-weight:600;
+  transition:opacity .15s,transform .1s;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn-primary:active{opacity:.8;transform:scale(.97);}
+.btn-secondary{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  background:var(--accent-tint);color:var(--accent-text);
+  border-radius:100px;
+  padding:10px 20px;
+  font-size:15px;font-weight:600;
+  transition:opacity .15s,transform .1s;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn-secondary:active{opacity:.8;transform:scale(.97);}
+.btn-danger{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  background:rgba(255,59,48,.12);color:var(--red);
+  border-radius:100px;
+  padding:10px 20px;
+  font-size:15px;font-weight:600;
+  transition:opacity .15s,transform .1s;
+}
+.btn-danger:active{opacity:.8;transform:scale(.97);}
+.btn-blue{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  background:rgba(0,122,255,.12);color:var(--blue);
+  border-radius:100px;
+  padding:10px 20px;
+  font-size:15px;font-weight:600;
+  transition:opacity .15s,transform .1s;
+}
+.btn-blue:active{opacity:.8;transform:scale(.97);}
+.btn-sm{padding:6px 14px;font-size:13px;}
+
+/* ===== TIMER ===== */
+.timer-card{
+  margin:0 16px 16px;
+  background:var(--surface);
+  border-radius:var(--radius-lg);
+  box-shadow:0 1px 0 rgba(0,0,0,.04),0 2px 12px rgba(0,0,0,.06);
+  padding:20px 16px 16px;
+  text-align:center;
+}
+.timer-display{
+  font-size:72px;font-weight:200;
+  font-feature-settings:'tnum';
+  font-variant-numeric:tabular-nums;
+  letter-spacing:-2px;
+  line-height:1;
+  color:var(--text);
+  margin-bottom:12px;
+  font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Helvetica Neue',system-ui,sans-serif;
+}
+.timer-controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+.ror-dtr-row{
+  display:flex;gap:12px;justify-content:center;
+  margin-top:14px;padding-top:14px;
+  border-top:0.5px solid var(--sep);
+}
+.ror-chip,.dtr-chip{
+  background:var(--accent-tint);
+  border-radius:100px;
+  padding:5px 14px;
+  font-size:13px;font-weight:600;
+  color:var(--accent-text);
+}
+
+/* ===== CHART ===== */
+.chart-card{padding:0;}
+.chart-header{
+  padding:12px 16px 8px;
+  border-bottom:0.5px solid var(--sep);
+  display:flex;align-items:center;justify-content:space-between;
+}
+#tempChart{display:block;width:100%;}
+
+/* ===== TIMELINE ===== */
+.tl-capture-row{
+  display:flex;gap:8px;
+  padding:12px 16px;
+  border-bottom:0.5px solid var(--sep);
+  align-items:center;
+}
+.tl-input{
+  flex:1;border:none;background:var(--surface2);
+  border-radius:var(--radius-sm);
+  padding:8px 12px;font-size:15px;color:var(--text);
+  font-family:var(--font);outline:none;
+}
+.tl-input::placeholder{color:var(--text3);}
+.tl-row{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 16px;
+  border-bottom:0.5px solid var(--sep);
+  transition:background .15s;
+}
+.tl-row:last-child{border-bottom:none;}
+.tl-row:active{background:var(--surface2);}
+.tl-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--accent);flex-shrink:0;
+}
+.tl-time{font-size:14px;font-weight:600;color:var(--accent);min-width:48px;}
+.tl-label{font-size:15px;color:var(--text);flex:1;}
+.tl-temp{font-size:14px;color:var(--text2);}
+.tl-del{
+  width:28px;height:28px;border-radius:50%;
+  background:rgba(255,59,48,.12);color:var(--red);
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;flex-shrink:0;
+}
+.tl-del:active{opacity:.7;}
+.tl-empty{
+  padding:24px 16px;text-align:center;
+  font-size:14px;color:var(--text3);
+}
+
+/* ===== YIELD CALCULATOR ===== */
+.yield-result{
+  background:var(--accent-tint);
+  border-radius:var(--radius-sm);
+  padding:8px 14px;
+  font-size:15px;font-weight:600;
+  color:var(--accent-text);
+  text-align:center;
+  margin:8px 16px;
+}
+
+/* ===== AGTRON ===== */
+.agtron-swatch{
+  width:36px;height:36px;border-radius:50%;
+  border:2px solid var(--sep);
+  flex-shrink:0;
+}
+.agtron-label{
+  font-size:11px;color:var(--text2);text-align:center;margin-top:2px;
+}
+
+/* ===== STAR RATING ===== */
+.star-row{display:flex;gap:6px;}
+.star{font-size:24px;cursor:pointer;transition:transform .1s;line-height:1;}
+.star:active{transform:scale(1.2);}
+
+/* ===== PANEL SYSTEM ===== */
+.panel{
+  margin:0 16px 12px;
+  border-radius:var(--radius-lg);
+  box-shadow:0 1px 0 rgba(0,0,0,.04),0 2px 12px rgba(0,0,0,.06);
+  overflow:hidden;
+  background:var(--surface);
+}
+.panel-header{
+  display:flex;align-items:center;
+  padding:12px 16px;
+  background:var(--surface);
+  cursor:pointer;
+  user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.panel-drag-handle{
+  color:var(--text3);font-size:16px;margin-right:8px;
+  cursor:grab;
+}
+.panel-drag-handle:active{cursor:grabbing;}
+.panel-icon{font-size:18px;margin-right:8px;}
+.panel-title{font-size:15px;font-weight:600;flex:1;}
+.panel-chevron{
+  font-size:13px;color:var(--text2);
+  transition:transform .25s;
+}
+.panel.collapsed .panel-chevron{transform:rotate(-90deg);}
+.panel-body{
+  overflow:hidden;
+  max-height:2000px;
+  transition:max-height .3s ease;
+}
+.panel.collapsed .panel-body{max-height:0;}
+
+/* ===== DRAG FIELD ROWS ===== */
+.field-row{
+  display:flex;align-items:center;gap:6px;
+  padding:10px 16px;
+  border-bottom:0.5px solid var(--sep);
+  background:var(--surface);
+  touch-action:none;
+}
+.field-row:last-child{border-bottom:none;}
+.field-drag{color:var(--text3);font-size:14px;cursor:grab;flex-shrink:0;}
+.field-drag:active{cursor:grabbing;}
+.field-label{font-size:15px;color:var(--text);min-width:100px;flex-shrink:0;}
+.field-input{
+  flex:1;text-align:right;border:none;background:transparent;
+  font-size:15px;color:var(--text);outline:none;
+  font-family:var(--font);
+}
+.field-input::placeholder{color:var(--text3);}
+.field-select{
+  flex:1;text-align:right;border:none;background:transparent;
+  font-size:15px;color:var(--text);outline:none;
+  font-family:var(--font);-webkit-appearance:none;appearance:none;cursor:pointer;
+}
+
+/* ===== MODULES ===== */
+.module-toggle-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 16px;
+  border-bottom:0.5px solid var(--sep);
+}
+.module-toggle-row:last-child{border-bottom:none;}
+.module-name{font-size:15px;color:var(--text);}
+.ios-toggle{
+  width:51px;height:31px;border-radius:100px;
+  background:var(--surface3);
+  position:relative;cursor:pointer;
+  transition:background .2s;border:none;
+}
+.ios-toggle.on{background:var(--green);}
+.ios-toggle::after{
+  content:'';position:absolute;
+  top:2px;left:2px;
+  width:27px;height:27px;border-radius:50%;
+  background:#fff;
+  box-shadow:0 2px 4px rgba(0,0,0,.3);
+  transition:transform .2s;
+}
+.ios-toggle.on::after{transform:translateX(20px);}
+
+/* ===== CUPPING NOTES ===== */
+.flavor-tags-grid{
+  display:flex;flex-wrap:wrap;gap:8px;
+  padding:12px 16px;
+}
+.flavor-tag{
+  background:var(--surface2);
+  border:1.5px solid var(--sep);
+  border-radius:100px;
+  padding:5px 12px;
+  font-size:13px;font-weight:500;color:var(--text2);
+  cursor:pointer;transition:all .15s;
+  -webkit-tap-highlight-color:transparent;
+}
+.flavor-tag.selected{
+  background:var(--accent-tint);
+  border-color:var(--accent);
+  color:var(--accent-text);
+}
+.cupping-slider-row{
+  display:flex;align-items:center;gap:12px;
+  padding:10px 16px;
+  border-bottom:0.5px solid var(--sep);
+}
+.cupping-slider-row:last-of-type{border-bottom:none;}
+.cupping-slider-label{font-size:14px;color:var(--text);min-width:70px;}
+.cupping-slider{
+  flex:1;-webkit-appearance:none;appearance:none;
+  height:4px;border-radius:2px;
+  background:var(--surface3);outline:none;cursor:pointer;
+}
+.cupping-slider::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;
+  width:20px;height:20px;border-radius:50%;
+  background:var(--accent);
+  box-shadow:0 2px 6px rgba(0,0,0,.25);
+}
+.cupping-score-val{
+  font-size:14px;font-weight:600;color:var(--accent-text);
+  min-width:24px;text-align:right;
+}
+
+/* ===== HISTORY PAGE ===== */
+.history-filters{
+  display:flex;gap:8px;padding:12px 16px;
+  overflow-x:auto;-webkit-overflow-scrolling:touch;
+}
+.filter-chip{
+  flex-shrink:0;
+  background:var(--surface3);color:var(--text2);
+  border-radius:100px;padding:6px 14px;
+  font-size:13px;font-weight:500;cursor:pointer;
+  transition:all .15s;
+  -webkit-tap-highlight-color:transparent;
+}
+.filter-chip.active{background:var(--accent);color:#fff;}
+.history-card{
+  background:var(--surface);
+  border-radius:var(--radius-lg);
+  box-shadow:0 1px 0 rgba(0,0,0,.04),0 2px 12px rgba(0,0,0,.06);
+  margin:0 16px 12px;
+  overflow:hidden;
+}
+.history-card-header{
+  padding:14px 16px 10px;
+  border-bottom:0.5px solid var(--sep);
+  display:flex;align-items:flex-start;justify-content:space-between;gap:10px;
+}
+.history-card-title{font-size:16px;font-weight:600;}
+.history-card-date{font-size:12px;color:var(--text2);margin-top:2px;}
+.history-card-body{padding:10px 16px;}
+.history-meta{
+  display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px;
+}
+.meta-chip{
+  background:var(--surface2);border-radius:100px;
+  padding:3px 10px;font-size:12px;color:var(--text2);
+}
+.history-card-actions{
+  display:flex;gap:8px;padding:10px 16px 14px;
+  border-top:0.5px solid var(--sep);
+}
+
+/* ===== CATALOG PAGE ===== */
+.catalog-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 16px 4px;
+}
+.catalog-title{font-size:22px;font-weight:700;}
+.bean-card{
+  background:var(--surface);
+  border-radius:var(--radius-lg);
+  box-shadow:0 1px 0 rgba(0,0,0,.04),0 2px 12px rgba(0,0,0,.06);
+  margin:0 16px 12px;
+  overflow:hidden;
+}
+.bean-card-header{
+  padding:14px 16px 10px;
+  border-bottom:0.5px solid var(--sep);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.bean-card-title{font-size:16px;font-weight:600;}
+.bean-card-sub{font-size:13px;color:var(--text2);margin-top:2px;}
+.bean-card-body{padding:10px 16px 14px;}
+.bean-meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;}
+.bean-chip{
+  background:var(--surface2);border-radius:100px;
+  padding:3px 10px;font-size:12px;color:var(--text2);
+}
+.bean-stock{
+  font-size:13px;color:var(--text2);margin-top:6px;
+}
+.bean-card-actions{
+  display:flex;gap:8px;padding:8px 16px 14px;
+}
+.catalog-empty{
+  text-align:center;padding:60px 32px;color:var(--text2);
+}
+.catalog-empty-icon{font-size:48px;margin-bottom:12px;}
+.catalog-empty-text{font-size:16px;}
+
+/* ===== MODAL ===== */
+.modal-overlay{
+  position:fixed;inset:0;z-index:200;
+  background:rgba(0,0,0,.5);
+  backdrop-filter:blur(4px);
+  -webkit-backdrop-filter:blur(4px);
+  display:flex;align-items:flex-end;
+  opacity:0;pointer-events:none;
+  transition:opacity .25s;
+}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal-sheet{
+  width:100%;
+  background:var(--surface);
+  border-radius:var(--radius-lg) var(--radius-lg) 0 0;
+  padding:16px;
+  padding-bottom:calc(16px + env(safe-area-inset-bottom));
+  max-height:88dvh;
+  overflow-y:auto;
+  transform:translateY(100%);
+  transition:transform .3s cubic-bezier(.32,0,.67,0);
+}
+.modal-overlay.open .modal-sheet{transform:translateY(0);}
+.modal-handle{
+  width:36px;height:4px;border-radius:2px;
+  background:var(--surface3);
+  margin:0 auto 16px;
+}
+.modal-title{font-size:18px;font-weight:700;margin-bottom:16px;}
+.modal-actions{display:flex;gap:10px;margin-top:16px;}
+
+/* ===== INSTALL BANNER ===== */
+#install-banner{
+  position:fixed;bottom:calc(83px + env(safe-area-inset-bottom) + 8px);
+  left:16px;right:16px;z-index:90;
+  background:var(--surface);
+  border-radius:var(--radius-md);
+  box-shadow:0 4px 24px rgba(0,0,0,.18);
+  padding:14px 16px;
+  display:flex;align-items:center;gap:12px;
+  opacity:0;pointer-events:none;
+  transition:opacity .3s,transform .3s;
+  transform:translateY(12px);
+}
+#install-banner.show{opacity:1;pointer-events:all;transform:translateY(0);}
+#install-banner .banner-icon{font-size:32px;}
+#install-banner .banner-text{flex:1;font-size:14px;color:var(--text);}
+#install-banner .banner-text strong{display:block;font-size:15px;margin-bottom:2px;}
+.banner-close{
+  font-size:18px;color:var(--text2);padding:4px;
+  -webkit-tap-highlight-color:transparent;
+}
+
+/* ===== TOAST ===== */
+#toast{
+  position:fixed;bottom:calc(83px + env(safe-area-inset-bottom) + 16px);
+  left:50%;transform:translateX(-50%) translateY(12px);
+  background:var(--surface3);
+  color:var(--text);
+  border-radius:100px;
+  padding:10px 20px;
+  font-size:14px;font-weight:500;
+  opacity:0;transition:opacity .25s,transform .25s;
+  z-index:300;white-space:nowrap;
+  box-shadow:0 4px 16px rgba(0,0,0,.18);
+  pointer-events:none;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ===== DRAG OVER ===== */
+.drag-over{
+  outline:2px dashed var(--accent);
+  outline-offset:-2px;
+  background:var(--accent-tint);
+}
+.dragging{opacity:.5;}
+
+/* ===== PAGE HEADER PADDING ===== */
+.page-top-pad{height:16px;}
+
+/* ===== RESPONSIVE ===== */
+@media (min-width:600px){
+  .ios-section,.panel,.history-card,.bean-card,.timer-card{
+    max-width:560px;margin-left:auto;margin-right:auto;
+  }
+  .app-header{justify-content:center;}
+  .app-header-inner{width:100%;max-width:560px;display:flex;align-items:center;justify-content:space-between;}
+}
+</style>
+</head>
+<body>
+
+<!-- INSTALL BANNER -->
+<div id="install-banner">
+  
+  <div class="banner-text">
+    <strong>Agregar a inicio</strong>
+    Instala la app para acceso rápido
+  </div>
+  <button class="banner-close" id="install-btn" onclick="installPWA()">Instalar</button>
+  <button class="banner-close" onclick="closeBanner()">✕</button>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- MODAL (Roast detail) -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-title">Detalle</div>
+    <div id="modal-body"></div>
+    <div class="modal-actions">
+      <button class="btn-danger btn-sm" id="modal-delete-btn" onclick="deleteModalRoast()">Eliminar</button>
+      <button class="btn-secondary btn-sm" style="margin-left:auto" onclick="closeModal()">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- BEAN MODAL -->
+<div class="modal-overlay" id="bean-modal-overlay" onclick="closeBeanModal(event)">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="bean-modal-title">Nuevo Lote</div>
+    <input type="hidden" id="bean-modal-id"/>
+    <div class="ios-section" style="margin:0 0 12px;">
+      <div class="form-row">
+        <label class="row-label" data-i18n="catalog.name">Nombre</label>
+        <input class="form-input" id="bean-name" placeholder="Ej. Yirgacheffe Natural"/>
+      </div>
+      <div class="form-row">
+        <label class="row-label" data-i18n="catalog.origin">Origen</label>
+        <input class="form-input" id="bean-origin" placeholder="Etiopía"/>
+      </div>
+      <div class="form-row">
+        <label class="row-label" data-i18n="catalog.varietal">Varietal</label>
+        <input class="form-input" id="bean-varietal" placeholder="Heirloom"/>
+      </div>
+      <div class="form-row">
+        <label class="row-label" data-i18n="catalog.process">Proceso</label>
+        <input class="form-input" id="bean-process" placeholder="Natural"/>
+      </div>
+      <div class="form-row">
+        <label class="row-label" data-i18n="catalog.humidity">Humedad %</label>
+        <input class="form-input" id="bean-humidity" type="number" placeholder="11.5"/>
+      </div>
+      <div class="form-row">
+        <label class="row-label" data-i18n="catalog.stock">Stock (g)</label>
+        <input class="form-input" id="bean-stock" type="number" placeholder="5000"/>
+      </div>
+      <div class="form-row">
+        <label class="row-label" data-i18n="catalog.date">Fecha compra</label>
+        <input class="form-input" id="bean-date" type="date"/>
+      </div>
+    </div>
+    <textarea class="form-textarea ios-section" id="bean-notes" placeholder="Notas del lote..." rows="3" style="margin:0 0 12px;padding:12px 16px;"></textarea>
+    <div class="modal-actions">
+      <button class="btn-danger btn-sm" id="bean-delete-btn" onclick="deleteBeanFromModal()" style="display:none">Eliminar</button>
+      <button class="btn-primary" style="flex:1" onclick="saveBeanModal()" data-i18n="catalog.save">Guardar</button>
+      <button class="btn-secondary btn-sm" onclick="closeBeanModal()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP HEADER -->
+<header class="app-header">
+  <div class="app-header-inner" style="display:flex;align-items:center;justify-content:space-between;width:100%">
+    <span class="app-header-title">Bitácora de Tueste</span>
+    <div class="app-header-actions">
+      <button class="hdr-btn" id="lang-btn" onclick="cycleLang()" title="Idioma"><span style="font-size:11px;font-weight:600;letter-spacing:.05em">LANG</span></button>
+      <button class="hdr-btn" id="theme-btn" onclick="toggleTheme()" title="Tema">◐</button>
+    </div>
+  </div>
+</header>
+
+<!-- PAGES WRAP -->
+<div class="pages-wrap">
+
+<!-- ===== PAGE: ROAST ===== -->
+<div class="page active" id="page-roast">
+  <div class="page-top-pad"></div>
+
+  <!-- PANELS CONTAINER (draggable) -->
+  <div id="panels-container">
+
+  <!-- PANEL: TIMER -->
+  <div class="panel" id="panel-timer" data-panel="timer">
+    <div class="panel-header" onclick="togglePanel('timer')">
+      <span class="panel-drag-handle" data-panel-drag="timer">⠿</span>
+      
+      <span class="panel-title" data-i18n="panel.timer">Temporizador</span>
+      <span class="panel-chevron">›</span>
+    </div>
+    <div class="panel-body">
+      <div class="timer-card" style="margin:0;border-radius:0;box-shadow:none;">
+        <div class="timer-display" id="timer-display">00:00</div>
+        <div class="timer-controls">
+          <button class="btn-primary" id="btn-start" onclick="startTimer()" data-i18n="timer.start">Iniciar</button>
+          <button class="btn-secondary" id="btn-pause" onclick="pauseTimer()" style="display:none" data-i18n="timer.pause">Pausar</button>
+          <button class="btn-secondary" id="btn-resume" onclick="resumeTimer()" style="display:none" data-i18n="timer.resume">Reanudar</button>
+          <button class="btn-danger" id="btn-reset" onclick="resetTimer()" style="display:none" data-i18n="timer.reset">Reset</button>
+        </div>
+        <div class="ror-dtr-row">
+          <div>
+            <div class="ror-chip">ROR: <span id="ror-val">--</span> °/min</div>
+          </div>
+          <div>
+            <div class="dtr-chip">DTR: <span id="dtr-val">--</span>%</div>
+          </div>
+          <div>
+            <button class="btn-secondary btn-sm" onclick="toggleTempUnit()" id="temp-unit-btn">°C / °F</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL: TEMPERATURE CHART -->
+  <div class="panel" id="panel-chart" data-panel="chart">
+    <div class="panel-header" onclick="togglePanel('chart')">
+      <span class="panel-drag-handle" data-panel-drag="chart">⠿</span>
+      
+      <span class="panel-title" data-i18n="panel.chart">Curva de Temperatura</span>
+      <span class="panel-chevron">›</span>
+    </div>
+    <div class="panel-body">
+      <div class="chart-header">
+        <span class="section-sub" data-i18n="chart.subtitle">Temperatura vs. Tiempo</span>
+        <span id="chart-unit-label" style="font-size:12px;color:var(--text2);">°C</span>
+      </div>
+      <canvas id="tempChart" height="160" style="width:100%;display:block;"></canvas>
+    </div>
+  </div>
+
+  <!-- PANEL: TIMELINE -->
+  <div class="panel" id="panel-timeline" data-panel="timeline">
+    <div class="panel-header" onclick="togglePanel('timeline')">
+      <span class="panel-drag-handle" data-panel-drag="timeline">⠿</span>
+      
+      <span class="panel-title" data-i18n="panel.timeline">Línea de tiempo</span>
+      <span class="panel-chevron">›</span>
+    </div>
+    <div class="panel-body">
+      <div class="tl-capture-row">
+        <input class="tl-input" id="tl-label-input" placeholder="Evento (ej. Crack1)" data-i18n-placeholder="tl.labelPlaceholder"/>
+        <input class="tl-input" id="tl-temp-input" type="number" placeholder="Temp" style="max-width:80px" data-i18n-placeholder="tl.tempPlaceholder"/>
+        <button class="btn-primary btn-sm" onclick="tlCapture()" data-i18n="tl.capture">Capturar</button>
+      </div>
+      <div id="tl-list">
+        <div class="tl-empty" data-i18n="tl.empty">Sin puntos capturados</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL: BASIC INFO -->
+  <div class="panel" id="panel-info" data-panel="info">
+    <div class="panel-header" onclick="togglePanel('info')">
+      <span class="panel-drag-handle" data-panel-drag="info">⠿</span>
+      
+      <span class="panel-title" data-i18n="panel.info">Información del Tueste</span>
+      <span class="panel-chevron">›</span>
+    </div>
+    <div class="panel-body" id="fields-container">
+      <!-- Draggable field rows injected by JS -->
+    </div>
+  </div>
+
+  <!-- PANEL: WEIGHT & YIELD -->
+  <div class="panel" id="panel-yield" data-panel="yield">
+    <div class="panel-header" onclick="togglePanel('yield')">
+      <span class="panel-drag-handle" data-panel-drag="yield">⠿</span>
+      
+      <span class="panel-title" data-i18n="panel.yield">Peso y Merma</span>
+      <span class="panel-chevron">›</span>
+    </div>
+    <div class="panel-body">
+      <div class="form-row">
+        <span class="row-label" data-i18n="yield.green">Verde (g)</span>
+        <input class="form-input" id="wt-green" type="number" placeholder="0" oninput="calcYield()"/>
+      </div>
+      <div class="form-row">
+        <span class="row-label" data-i18n="yield.roasted">Tostado (g)</span>
+        <input class="form-input" id="wt-roasted" type="number" placeholder="0" oninput="calcYield()"/>
+      </div>
+      <div id="yield-result-row" style="display:none">
+        <div class="yield-result" id="yield-result"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL: EVALUATION -->
+  <div class="panel" id="panel-eval" data-panel="eval">
+    <div class="panel-header" onclick="togglePanel('eval')">
+      <span class="panel-drag-handle" data-panel-drag="eval">⠿</span>
+      
+      <span class="panel-title" data-i18n="panel.eval">Evaluación</span>
+      <span class="panel-chevron">›</span>
+    </div>
+    <div class="panel-body">
+      <div class="form-row">
+        <span class="row-label" data-i18n="eval.agtron">Agtron</span>
+        <div style="display:flex;align-items:center;gap:10px;flex:1;justify-content:flex-end">
+          <div>
+            <div class="agtron-swatch" id="agtron-swatch"></div>
+          </div>
+          <input class="form-input" id="agtron-val" type="number" placeholder="63" style="max-width:70px" oninput="updateAgtron()"/>
+        </div>
+      </div>
+      <div class="form-row">
+        <span class="row-label" data-i18n="eval.rating">Puntuación</span>
+        <div class="star-row" id="star-row">
+          <span class="star" onclick="setRating(1)" data-star="1">☆</span>
+          <span class="star" onclick="setRating(2)" data-star="2">☆</span>
+          <span class="star" onclick="setRating(3)" data-star="3">☆</span>
+          <span class="star" onclick="setRating(4)" data-star="4">☆</span>
+          <span class="star" onclick="setRating(5)" data-star="5">☆</span>
+        </div>
+      </div>
+      <div style="padding:0 0 4px;">
+        <textarea class="form-textarea" id="notes-input" placeholder="Notas de cata..." rows="3" data-i18n-placeholder="eval.notesPlaceholder"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL: MODULES -->
+  <div class="panel" id="panel-modules" data-panel="modules">
+    <div class="panel-header" onclick="togglePanel('modules')">
+      <span class="panel-drag-handle" data-panel-drag="modules">⠿</span>
+      
+      <span class="panel-title" data-i18n="panel.modules">Módulos Opcionales</span>
+      <span class="panel-chevron">›</span>
+    </div>
+    <div class="panel-body" id="modules-list">
+    </div>
+  </div>
+
+  <!-- PANEL: CUPPING (optional module, hidden by default) -->
+  <div class="panel" id="panel-cupping" data-panel="cupping" style="display:none">
+    <div class="panel-header" onclick="togglePanel('cupping')">
+      <span class="panel-drag-handle" data-panel-drag="cupping">⠿</span>
+      
+      <span class="panel-title" data-i18n="panel.cupping">Notas de Cata</span>
+      <span class="panel-chevron">›</span>
+    </div>
+    <div class="panel-body">
+      <div class="section-header" style="padding-bottom:4px;">
+        <span class="section-title" data-i18n="cupping.flavors">Sabores</span>
+      </div>
+      <div class="flavor-tags-grid" id="flavor-tags-grid"></div>
+      <div style="border-top:0.5px solid var(--sep);margin-top:4px;">
+        <div class="cupping-slider-row">
+          <span class="cupping-slider-label" data-i18n="cupping.acidity">Acidez</span>
+          <input type="range" class="cupping-slider" id="slider-acidity" min="1" max="10" value="7" oninput="updateCuppingScore('acidity',this.value)"/>
+          <span class="cupping-score-val" id="val-acidity">7</span>
+        </div>
+        <div class="cupping-slider-row">
+          <span class="cupping-slider-label" data-i18n="cupping.sweetness">Dulzor</span>
+          <input type="range" class="cupping-slider" id="slider-sweetness" min="1" max="10" value="7" oninput="updateCuppingScore('sweetness',this.value)"/>
+          <span class="cupping-score-val" id="val-sweetness">7</span>
+        </div>
+        <div class="cupping-slider-row">
+          <span class="cupping-slider-label" data-i18n="cupping.body">Cuerpo</span>
+          <input type="range" class="cupping-slider" id="slider-body" min="1" max="10" value="7" oninput="updateCuppingScore('body',this.value)"/>
+          <span class="cupping-score-val" id="val-body">7</span>
+        </div>
+        <div class="cupping-slider-row">
+          <span class="cupping-slider-label" data-i18n="cupping.finish">Final</span>
+          <input type="range" class="cupping-slider" id="slider-finish" min="1" max="10" value="7" oninput="updateCuppingScore('finish',this.value)"/>
+          <span class="cupping-score-val" id="val-finish">7</span>
+        </div>
+        <div class="form-row">
+          <span class="row-label" data-i18n="cupping.scaScore">Puntaje SCA</span>
+          <input class="form-input" id="sca-score" type="number" min="0" max="100" placeholder="86"/>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  </div><!-- /panels-container -->
+
+  <!-- SAVE / CLEAR ACTIONS -->
+  <div style="display:flex;gap:10px;padding:8px 16px 8px;justify-content:center;">
+    <button class="btn-primary" onclick="saveRoast()" data-i18n="action.save">💾 Guardar Tueste</button>
+    <button class="btn-secondary" onclick="clearForm()" data-i18n="action.clear">🗑 Limpiar</button>
+  </div>
+
+</div><!-- /page-roast -->
+
+<!-- ===== PAGE: HISTORY ===== -->
+<div class="page" id="page-history">
+  <div class="page-top-pad"></div>
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 16px 8px;">
+    <span style="font-size:22px;font-weight:700;" data-i18n="nav.historial">Historial</span>
+    <div style="display:flex;gap:8px;">
+      <button class="btn-secondary btn-sm" onclick="exportJSON()" data-i18n="action.exportJSON">JSON</button>
+      <button class="btn-secondary btn-sm" onclick="exportCSV()" data-i18n="action.exportCSV">CSV</button>
+      <button class="btn-blue btn-sm" onclick="importJSON()" data-i18n="action.import">Importar</button>
+    </div>
+  </div>
+  <div id="history-search-row" style="padding:0 16px 10px;">
+    <input type="search" id="history-search" placeholder="Buscar..." data-i18n-placeholder="history.search"
+      style="width:100%;border:none;background:var(--surface3);border-radius:var(--radius-sm);padding:9px 14px;font-size:15px;color:var(--text);font-family:var(--font);outline:none;"
+      oninput="renderHistory()"/>
+  </div>
+  <div id="page-history-list"></div>
+</div><!-- /page-history -->
+
+<!-- ===== PAGE: CATALOG ===== -->
+<div class="page" id="page-catalog">
+  <div class="page-top-pad"></div>
+  <div class="catalog-header">
+    <span class="catalog-title" data-i18n="catalog.title">Catálogo</span>
+    <button class="btn-primary btn-sm" onclick="openNewBeanModal()" data-i18n="catalog.add">+ Agregar lote</button>
+  </div>
+  <div id="catalog-list" style="padding-top:8px;"></div>
+</div><!-- /page-catalog -->
+
+</div><!-- /pages-wrap -->
+
+<!-- TAB BAR -->
+<div class="tab-bar">
+  <button class="tab-item active" id="tab-roast" onclick="showPage('roast',event)">
+    
+    <span class="tab-label" data-i18n="nav.nuevo">Tueste</span>
+  </button>
+  <button class="tab-item" id="tab-history" onclick="showPage('history',event)">
+    
+    <span class="tab-label" data-i18n="nav.historial">Historial</span>
+  </button>
+  <button class="tab-item" id="tab-catalog" onclick="showPage('catalog',event)">
+    
+    <span class="tab-label" data-i18n="nav.catalog">Catálogo</span>
+  </button>
+</div>
+
+<!-- HIDDEN FILE INPUT FOR IMPORT -->
+<input type="file" id="import-file-input" accept=".json" style="display:none" onchange="handleImport(event)"/>
+
+<script>
+'use strict';
+// =====================================================================
+// TRANSLATIONS
+// =====================================================================
+const TRANSLATIONS = {
+  es: {
+    'nav.nuevo':'Tueste','nav.historial':'Historial','nav.catalog':'Catálogo',
+    'panel.timer':'Temporizador','panel.chart':'Curva de Temperatura',
+    'panel.timeline':'Línea de tiempo','panel.info':'Información del Tueste',
+    'panel.yield':'Peso y Merma','panel.eval':'Evaluación',
+    'panel.modules':'Módulos Opcionales','panel.cupping':'Notas de Cata',
+    'timer.start':'Iniciar','timer.pause':'Pausar','timer.resume':'Reanudar','timer.reset':'Reset',
+    'tl.capture':'Capturar','tl.empty':'Sin puntos capturados',
+    'tl.labelPlaceholder':'Evento (ej. Crack1)','tl.tempPlaceholder':'Temp',
+    'yield.green':'Verde (g)','yield.roasted':'Tostado (g)',
+    'eval.agtron':'Agtron','eval.rating':'Puntuación',
+    'eval.notesPlaceholder':'Notas de cata...',
+    'action.save':'Guardar Tueste','action.clear':'Limpiar',
+    'action.exportJSON':'JSON','action.exportCSV':'CSV','action.import':'Importar',
+    'chart.subtitle':'Temperatura vs. Tiempo',
+    'cupping.flavors':'Sabores','cupping.acidity':'Acidez','cupping.sweetness':'Dulzor',
+    'cupping.body':'Cuerpo','cupping.finish':'Final','cupping.scaScore':'Puntaje SCA',
+    'catalog.title':'Catálogo de Granos','catalog.add':'+ Agregar lote',
+    'catalog.name':'Nombre','catalog.origin':'Origen','catalog.varietal':'Varietal',
+    'catalog.process':'Proceso','catalog.humidity':'Humedad %','catalog.stock':'Stock (g)',
+    'catalog.date':'Fecha compra','catalog.save':'Guardar',
+    'history.search':'Buscar...',
+    'field.date':'Fecha','field.origin':'Origen','field.farm':'Finca',
+    'field.varietal':'Varietal','field.process':'Proceso','field.altitude':'Altitud (msnm)',
+    'field.profile':'Perfil de tueste','field.machine':'Máquina','field.batch':'Tamaño lote',
+    'field.chargeTemp':'Temp. carga','field.dropTemp':'Temp. descarga',
+    'field.totalTime':'Tiempo total','field.development':'Desarrollo',
+    'module.cupping':'Notas de Cata','module.ror':'ROR avanzado',
+    'toast.saved':'Tueste guardado','toast.cleared':'Formulario limpiado',
+    'toast.deleted':'Eliminado','toast.exported':'Exportado',
+    'toast.imported':'Importado','toast.error':'Error',
+    'toast.beanSaved':'Lote guardado','toast.beanDeleted':'Lote eliminado',
+    'profile.light':'Ligero','profile.medlight':'Medio-Ligero',
+    'profile.medium':'Medio','profile.medDark':'Medio-Oscuro','profile.dark':'Oscuro',
+  },
+  en: {
+    'nav.nuevo':'Roast','nav.historial':'History','nav.catalog':'Catalog',
+    'panel.timer':'Timer','panel.chart':'Temperature Curve',
+    'panel.timeline':'Timeline','panel.info':'Roast Information',
+    'panel.yield':'Weight & Yield','panel.eval':'Evaluation',
+    'panel.modules':'Optional Modules','panel.cupping':'Cupping Notes',
+    'timer.start':'Start','timer.pause':'Pause','timer.resume':'Resume','timer.reset':'Reset',
+    'tl.capture':'Capture','tl.empty':'No points captured',
+    'tl.labelPlaceholder':'Event (e.g. Crack1)','tl.tempPlaceholder':'Temp',
+    'yield.green':'Green (g)','yield.roasted':'Roasted (g)',
+    'eval.agtron':'Agtron','eval.rating':'Rating',
+    'eval.notesPlaceholder':'Cupping notes...',
+    'action.save':'Save Roast','action.clear':'Clear',
+    'action.exportJSON':'JSON','action.exportCSV':'CSV','action.import':'Import',
+    'chart.subtitle':'Temperature vs. Time',
+    'cupping.flavors':'Flavors','cupping.acidity':'Acidity','cupping.sweetness':'Sweetness',
+    'cupping.body':'Body','cupping.finish':'Finish','cupping.scaScore':'SCA Score',
+    'catalog.title':'Bean Catalog','catalog.add':'+ Add Lot',
+    'catalog.name':'Name','catalog.origin':'Origin','catalog.varietal':'Varietal',
+    'catalog.process':'Process','catalog.humidity':'Humidity %','catalog.stock':'Stock (g)',
+    'catalog.date':'Purchase date','catalog.save':'Save',
+    'history.search':'Search...',
+    'field.date':'Date','field.origin':'Origin','field.farm':'Farm',
+    'field.varietal':'Varietal','field.process':'Process','field.altitude':'Altitude (masl)',
+    'field.profile':'Roast profile','field.machine':'Machine','field.batch':'Batch size',
+    'field.chargeTemp':'Charge temp','field.dropTemp':'Drop temp',
+    'field.totalTime':'Total time','field.development':'Development',
+    'module.cupping':'Cupping Notes','module.ror':'Advanced ROR',
+    'toast.saved':'Roast saved','toast.cleared':'Form cleared',
+    'toast.deleted':'Deleted','toast.exported':'Exported',
+    'toast.imported':'Imported','toast.error':'Error',
+    'toast.beanSaved':'Lot saved','toast.beanDeleted':'Lot deleted',
+    'profile.light':'Light','profile.medlight':'Medium-Light',
+    'profile.medium':'Medium','profile.medDark':'Medium-Dark','profile.dark':'Dark',
+  },
+  pt: {
+    'nav.nuevo':'Torrar','nav.historial':'Histórico','nav.catalog':'Catálogo',
+    'panel.timer':'Temporizador','panel.chart':'Curva de Temperatura',
+    'panel.timeline':'Linha do tempo','panel.info':'Informação da Torra',
+    'panel.yield':'Peso e Rendimento','panel.eval':'Avaliação',
+    'panel.modules':'Módulos Opcionais','panel.cupping':'Notas de Cupping',
+    'timer.start':'Iniciar','timer.pause':'Pausar','timer.resume':'Retomar','timer.reset':'Reset',
+    'tl.capture':'Capturar','tl.empty':'Sem pontos capturados',
+    'tl.labelPlaceholder':'Evento (ex. 1o Crack)','tl.tempPlaceholder':'Temp',
+    'yield.green':'Verde (g)','yield.roasted':'Torrado (g)',
+    'eval.agtron':'Agtron','eval.rating':'Pontuação',
+    'eval.notesPlaceholder':'Notas de cupping...',
+    'action.save':'Salvar Torra','action.clear':'Limpar',
+    'action.exportJSON':'JSON','action.exportCSV':'CSV','action.import':'Importar',
+    'chart.subtitle':'Temperatura vs. Tempo',
+    'cupping.flavors':'Sabores','cupping.acidity':'Acidez','cupping.sweetness':'Dulçor',
+    'cupping.body':'Corpo','cupping.finish':'Final','cupping.scaScore':'Pontuação SCA',
+    'catalog.title':'Catálogo de Grãos','catalog.add':'+ Adicionar lote',
+    'catalog.name':'Nome','catalog.origin':'Origem','catalog.varietal':'Varietal',
+    'catalog.process':'Processo','catalog.humidity':'Humidade %','catalog.stock':'Estoque (g)',
+    'catalog.date':'Data compra','catalog.save':'Salvar',
+    'history.search':'Pesquisar...',
+    'field.date':'Data','field.origin':'Origem','field.farm':'Fazenda',
+    'field.varietal':'Varietal','field.process':'Processo','field.altitude':'Altitude (msnm)',
+    'field.profile':'Perfil de torra','field.machine':'Máquina','field.batch':'Tamanho lote',
+    'field.chargeTemp':'Temp. carga','field.dropTemp':'Temp. descarga',
+    'field.totalTime':'Tempo total','field.development':'Desenvolvimento',
+    'module.cupping':'Notas de Cupping','module.ror':'ROR avançado',
+    'toast.saved':'Torra salva','toast.cleared':'Formulário limpo',
+    'toast.deleted':'Eliminado','toast.exported':'Exportado',
+    'toast.imported':'Importado','toast.error':'Erro',
+    'toast.beanSaved':'Lote salvo','toast.beanDeleted':'Lote eliminado',
+    'profile.light':'Leve','profile.medlight':'Médio-Leve',
+    'profile.medium':'Médio','profile.medDark':'Médio-Escuro','profile.dark':'Escuro',
+  }
+};
+
+// =====================================================================
+// GLOBAL STATE
+// =====================================================================
+let currentLang = localStorage.getItem('lang') || 'es';
+let currentTheme = localStorage.getItem('theme') || 'auto';
+let timerInterval = null;
+let timerSeconds = 0;
+let timerRunning = false;
+let timerStarted = false;
+let currentRating = 0;
+let tempUnit = localStorage.getItem('tempUnit') || 'C';
+let tlData = []; // {time, label, temp, seconds}
+let roasts = JSON.parse(localStorage.getItem('roasts') || '[]');
+let beans = JSON.parse(localStorage.getItem('beans') || '[]');
+let currentModalRoastId = null;
+let deferredInstallPrompt = null;
+
+// Cupping state
+const FLAVOR_TAGS = [
+  'Floral','Jasmine','Rose','Fruity','Berry','Citrus','Tropical',
+  'Stone Fruit','Apple/Pear','Nutty','Chocolate','Caramel',
+  'Honey','Vanilla','Spicy','Herbal','Earthy','Cedar','Smoky'
+];
+let selectedFlavorTags = [];
+let cuppingScores = { acidity:7, sweetness:7, body:7, finish:7 };
+
+// Optional modules
+const MODULE_IDS = ['cupping'];
+let enabledModules = JSON.parse(localStorage.getItem('enabledModules') || '[]');
+
+// Panel collapsed state
+let collapsedPanels = JSON.parse(localStorage.getItem('collapsedPanels') || '[]');
+
+// Panel order
+let panelOrder = JSON.parse(localStorage.getItem('panelOrder') || 'null');
+
+// Field definitions for draggable info panel
+const FIELD_DEFS = [
+  {id:'f-date',    key:'field.date',    inputId:'roast-date',    type:'date',   label:'Fecha'},
+  {id:'f-origin',  key:'field.origin',  inputId:'roast-origin',  type:'text',   label:'Origen', placeholder:'Etiopía'},
+  {id:'f-farm',    key:'field.farm',    inputId:'roast-farm',    type:'text',   label:'Finca',  placeholder:'Ej. Las Flores'},
+  {id:'f-varietal',key:'field.varietal',inputId:'roast-varietal',type:'text',   label:'Varietal',placeholder:'Bourbon'},
+  {id:'f-process', key:'field.process', inputId:'roast-process', type:'text',   label:'Proceso',placeholder:'Lavado'},
+  {id:'f-altitude',key:'field.altitude',inputId:'roast-altitude',type:'number', label:'Altitud (msnm)',placeholder:'1800'},
+  {id:'f-profile', key:'field.profile', inputId:'roast-profile', type:'select', label:'Perfil', options:['light','medlight','medium','medDark','dark']},
+  {id:'f-machine', key:'field.machine', inputId:'roast-machine', type:'text',   label:'Máquina',placeholder:'Probat'},
+  {id:'f-batch',   key:'field.batch',   inputId:'roast-batch',   type:'number', label:'Lote (g)',placeholder:'500'},
+  {id:'f-chargeTemp',key:'field.chargeTemp',inputId:'roast-charge-temp',type:'number',label:'T. Carga',placeholder:'200'},
+  {id:'f-dropTemp',key:'field.dropTemp', inputId:'roast-drop-temp',type:'number',label:'T. Descarga',placeholder:'215'},
+];
+let fieldOrder = JSON.parse(localStorage.getItem('fieldOrder') || 'null') || FIELD_DEFS.map(f=>f.id);
+
+// =====================================================================
+// TRANSLATION SYSTEM
+// =====================================================================
+function t(key) {
+  return (TRANSLATIONS[currentLang] && TRANSLATIONS[currentLang][key]) ||
+         (TRANSLATIONS['es'] && TRANSLATIONS['es'][key]) || key;
+}
+
+function applyTranslations() {
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    el.textContent = t(key);
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    el.placeholder = t(el.getAttribute('data-i18n-placeholder'));
+  });
+}
+
+function cycleLang() {
+  const langs = ['es','en','pt'];
+  const idx = langs.indexOf(currentLang);
+  currentLang = langs[(idx + 1) % langs.length];
+  localStorage.setItem('lang', currentLang);
+  document.documentElement.lang = currentLang;
+  applyTranslations();
+  renderFields();
+  renderModules();
+  showToast('' + currentLang.toUpperCase());
+}
+
+// =====================================================================
+// THEME
+// =====================================================================
+function applyTheme() {
+  const html = document.documentElement;
+  html.classList.remove('theme-light','theme-dark');
+  if (currentTheme === 'dark') html.classList.add('theme-dark');
+  else if (currentTheme === 'light') html.classList.add('theme-light');
+  const btn = document.getElementById('theme-btn');
+  if (btn) btn.textContent = currentTheme === 'dark' ? '○' : currentTheme === 'light' ? '●' : '◐';
+}
+
+function toggleTheme() {
+  const order = ['auto','light','dark'];
+  const idx = order.indexOf(currentTheme);
+  currentTheme = order[(idx + 1) % order.length];
+  localStorage.setItem('theme', currentTheme);
+  applyTheme();
+}
+
+// =====================================================================
+// NAVIGATION
+// =====================================================================
+function showPage(name, e) {
+  // Update pages
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const pg = document.getElementById('page-' + name);
+  if (pg) pg.classList.add('active');
+
+  // Update tab items
+  document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+  const tab = document.getElementById('tab-' + name);
+  if (tab) tab.classList.add('active');
+
+  // Side effects
+  if (name === 'history') renderHistory();
+  if (name === 'catalog') renderCatalog();
+
+  window.scrollTo(0,0);
+}
+
+// =====================================================================
+// PANEL SYSTEM
+// =====================================================================
+function togglePanel(panelId) {
+  const panel = document.getElementById('panel-' + panelId);
+  if (!panel) return;
+  panel.classList.toggle('collapsed');
+  if (panel.classList.contains('collapsed')) {
+    if (!collapsedPanels.includes(panelId)) collapsedPanels.push(panelId);
+  } else {
+    collapsedPanels = collapsedPanels.filter(p => p !== panelId);
+  }
+  localStorage.setItem('collapsedPanels', JSON.stringify(collapsedPanels));
+}
+
+function applyCollapsedState() {
+  collapsedPanels.forEach(id => {
+    const panel = document.getElementById('panel-' + id);
+    if (panel) panel.classList.add('collapsed');
+  });
+}
+
+// Panel drag and drop reordering
+let panelDragSrc = null;
+
+function initPanelDrag() {
+  const container = document.getElementById('panels-container');
+  if (!container) return;
+  container.querySelectorAll('.panel').forEach(panel => {
+    const handle = panel.querySelector('[data-panel-drag]');
+    if (!handle) return;
+    handle.addEventListener('mousedown', startPanelDrag);
+    handle.addEventListener('touchstart', startPanelDragTouch, {passive:false});
+  });
+}
+
+function startPanelDrag(e) {
+  panelDragSrc = e.currentTarget.closest('.panel');
+  panelDragSrc.setAttribute('draggable','true');
+  panelDragSrc.addEventListener('dragstart', onPanelDragStart);
+  panelDragSrc.addEventListener('dragend', onPanelDragEnd);
+}
+
+function onPanelDragStart(e) {
+  e.dataTransfer.effectAllowed = 'move';
+  panelDragSrc.classList.add('dragging');
+  document.querySelectorAll('.panel').forEach(p => {
+    if (p !== panelDragSrc) {
+      p.addEventListener('dragover', onPanelDragOver);
+      p.addEventListener('dragleave', onPanelDragLeave);
+      p.addEventListener('drop', onPanelDrop);
+    }
+  });
+}
+
+function onPanelDragOver(e) {
+  e.preventDefault();
+  this.classList.add('drag-over');
+}
+
+function onPanelDragLeave() {
+  this.classList.remove('drag-over');
+}
+
+function onPanelDrop(e) {
+  e.stopPropagation();
+  this.classList.remove('drag-over');
+  if (panelDragSrc !== this) {
+    const container = document.getElementById('panels-container');
+    const panels = Array.from(container.querySelectorAll('.panel'));
+    const srcIdx = panels.indexOf(panelDragSrc);
+    const tgtIdx = panels.indexOf(this);
+    if (srcIdx < tgtIdx) {
+      container.insertBefore(panelDragSrc, this.nextSibling);
+    } else {
+      container.insertBefore(panelDragSrc, this);
+    }
+    savePanelOrder();
+  }
+}
+
+function onPanelDragEnd() {
+  panelDragSrc.classList.remove('dragging');
+  panelDragSrc.removeAttribute('draggable');
+  document.querySelectorAll('.panel').forEach(p => {
+    p.classList.remove('drag-over');
+    p.removeEventListener('dragover', onPanelDragOver);
+    p.removeEventListener('dragleave', onPanelDragLeave);
+    p.removeEventListener('drop', onPanelDrop);
+  });
+  panelDragSrc = null;
+}
+
+function startPanelDragTouch(e) {
+  // Touch-based panel reorder (simplified swap)
+  const handle = e.currentTarget;
+  const panel = handle.closest('.panel');
+  if (!panel) return;
+  const startY = e.touches[0].clientY;
+  let moved = false;
+
+  function onMove(ev) {
+    const dy = ev.touches[0].clientY - startY;
+    if (Math.abs(dy) > 10) moved = true;
+    if (!moved) return;
+    ev.preventDefault();
+    const container = document.getElementById('panels-container');
+    const panels = Array.from(container.querySelectorAll('.panel:not(.dragging)'));
+    const touchY = ev.touches[0].clientY;
+    panel.classList.add('dragging');
+    panels.forEach(p => {
+      const rect = p.getBoundingClientRect();
+      const mid = rect.top + rect.height / 2;
+      if (touchY < mid) {
+        container.insertBefore(panel, p);
+      }
+    });
+  }
+
+  function onEnd() {
+    panel.classList.remove('dragging');
+    document.removeEventListener('touchmove', onMove);
+    document.removeEventListener('touchend', onEnd);
+    savePanelOrder();
+  }
+
+  document.addEventListener('touchmove', onMove, {passive:false});
+  document.addEventListener('touchend', onEnd);
+}
+
+function savePanelOrder() {
+  const container = document.getElementById('panels-container');
+  if (!container) return;
+  const order = Array.from(container.querySelectorAll('.panel')).map(p => p.dataset.panel);
+  localStorage.setItem('panelOrder', JSON.stringify(order));
+}
+
+function applyPanelOrder() {
+  if (!panelOrder) return;
+  const container = document.getElementById('panels-container');
+  if (!container) return;
+  panelOrder.forEach(panelName => {
+    const panel = document.getElementById('panel-' + panelName);
+    if (panel) container.appendChild(panel);
+  });
+}
+
+// =====================================================================
+// FIELD ROWS (draggable)
+// =====================================================================
+function renderFields() {
+  const container = document.getElementById('fields-container');
+  if (!container) return;
+  const orderedDefs = fieldOrder.map(id => FIELD_DEFS.find(f => f.id === id)).filter(Boolean);
+  // Add any missing
+  FIELD_DEFS.forEach(f => { if (!orderedDefs.includes(f)) orderedDefs.push(f); });
+
+  container.innerHTML = '';
+  orderedDefs.forEach(f => {
+    const row = document.createElement('div');
+    row.className = 'field-row';
+    row.id = 'row-' + f.id;
+    row.dataset.fieldId = f.id;
+
+    let inputHTML = '';
+    if (f.type === 'select') {
+      const opts = f.options.map(o =>
+        `<option value="${o}">${t('profile.' + o)}</option>`
+      ).join('');
+      inputHTML = `<select class="field-select" id="${f.inputId}">${opts}</select>`;
+    } else {
+      inputHTML = `<input class="field-input" id="${f.inputId}" type="${f.type}"${f.placeholder ? ` placeholder="${t(f.key) === f.label ? f.placeholder : f.placeholder}"` : ''}/>`;
+    }
+
+    row.innerHTML = `
+      <span class="field-drag" data-field-drag="${f.id}">⠿</span>
+      <span class="field-label" data-i18n="${f.key}">${t(f.key)}</span>
+      ${inputHTML}
+    `;
+    container.appendChild(row);
+
+    // Set today's date default
+    if (f.type === 'date') {
+      const el = document.getElementById(f.inputId);
+      if (el && !el.value) el.value = new Date().toISOString().split('T')[0];
+    }
+  });
+
+  initFieldDrag();
+}
+
+let fieldDragSrc = null;
+
+function initFieldDrag() {
+  const container = document.getElementById('fields-container');
+  if (!container) return;
+  container.querySelectorAll('[data-field-drag]').forEach(handle => {
+    handle.addEventListener('mousedown', e => {
+      fieldDragSrc = handle.closest('.field-row');
+      fieldDragSrc.setAttribute('draggable','true');
+      fieldDragSrc.addEventListener('dragstart', onFieldDragStart);
+      fieldDragSrc.addEventListener('dragend', onFieldDragEnd);
+    });
+    handle.addEventListener('touchstart', startFieldDragTouch, {passive:false});
+  });
+}
+
+function onFieldDragStart(e) {
+  e.dataTransfer.effectAllowed = 'move';
+  fieldDragSrc.classList.add('dragging');
+  const container = document.getElementById('fields-container');
+  container.querySelectorAll('.field-row').forEach(row => {
+    if (row !== fieldDragSrc) {
+      row.addEventListener('dragover', onFieldDragOver);
+      row.addEventListener('dragleave', onFieldDragLeave);
+      row.addEventListener('drop', onFieldDrop);
+    }
+  });
+}
+
+function onFieldDragOver(e) {
+  e.preventDefault();
+  this.classList.add('drag-over');
+}
+
+function onFieldDragLeave() { this.classList.remove('drag-over'); }
+
+function onFieldDrop(e) {
+  e.stopPropagation();
+  this.classList.remove('drag-over');
+  if (fieldDragSrc !== this) {
+    const container = document.getElementById('fields-container');
+    const rows = Array.from(container.querySelectorAll('.field-row'));
+    const si = rows.indexOf(fieldDragSrc);
+    const ti = rows.indexOf(this);
+    container.insertBefore(fieldDragSrc, si < ti ? this.nextSibling : this);
+    saveFieldOrder();
+  }
+}
+
+function onFieldDragEnd() {
+  fieldDragSrc.classList.remove('dragging');
+  fieldDragSrc.removeAttribute('draggable');
+  const container = document.getElementById('fields-container');
+  container.querySelectorAll('.field-row').forEach(row => {
+    row.classList.remove('drag-over');
+    row.removeEventListener('dragover', onFieldDragOver);
+    row.removeEventListener('dragleave', onFieldDragLeave);
+    row.removeEventListener('drop', onFieldDrop);
+  });
+  fieldDragSrc = null;
+}
+
+function startFieldDragTouch(e) {
+  const handle = e.currentTarget;
+  const row = handle.closest('.field-row');
+  if (!row) return;
+  const startY = e.touches[0].clientY;
+  let moved = false;
+
+  function onMove(ev) {
+    const dy = ev.touches[0].clientY - startY;
+    if (Math.abs(dy) > 8) moved = true;
+    if (!moved) return;
+    ev.preventDefault();
+    const container = document.getElementById('fields-container');
+    const rows = Array.from(container.querySelectorAll('.field-row:not(.dragging)'));
+    const touchY = ev.touches[0].clientY;
+    row.classList.add('dragging');
+    rows.forEach(r => {
+      const rect = r.getBoundingClientRect();
+      if (touchY < rect.top + rect.height / 2) {
+        container.insertBefore(row, r);
+      }
+    });
+  }
+
+  function onEnd() {
+    row.classList.remove('dragging');
+    document.removeEventListener('touchmove', onMove);
+    document.removeEventListener('touchend', onEnd);
+    saveFieldOrder();
+  }
+
+  document.addEventListener('touchmove', onMove, {passive:false});
+  document.addEventListener('touchend', onEnd);
+}
+
+function saveFieldOrder() {
+  const container = document.getElementById('fields-container');
+  if (!container) return;
+  fieldOrder = Array.from(container.querySelectorAll('.field-row')).map(r => r.dataset.fieldId);
+  localStorage.setItem('fieldOrder', JSON.stringify(fieldOrder));
+}
+
+// =====================================================================
+// TIMER
+// =====================================================================
+function formatTime(secs) {
+  const m = Math.floor(secs / 60);
+  const s = secs % 60;
+  return String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+}
+
+function startTimer() {
+  if (timerRunning) return;
+  timerRunning = true;
+  timerStarted = true;
+  timerInterval = setInterval(() => {
+    timerSeconds++;
+    document.getElementById('timer-display').textContent = formatTime(timerSeconds);
+    updateROR();
+    updateDTR();
+  }, 1000);
+  document.getElementById('btn-start').style.display = 'none';
+  document.getElementById('btn-pause').style.display = '';
+  document.getElementById('btn-reset').style.display = '';
+}
+
+function pauseTimer() {
+  if (!timerRunning) return;
+  clearInterval(timerInterval);
+  timerRunning = false;
+  document.getElementById('btn-pause').style.display = 'none';
+  document.getElementById('btn-resume').style.display = '';
+}
+
+function resumeTimer() {
+  if (timerRunning) return;
+  timerRunning = true;
+  timerInterval = setInterval(() => {
+    timerSeconds++;
+    document.getElementById('timer-display').textContent = formatTime(timerSeconds);
+    updateROR();
+    updateDTR();
+  }, 1000);
+  document.getElementById('btn-resume').style.display = 'none';
+  document.getElementById('btn-pause').style.display = '';
+}
+
+function resetTimer() {
+  clearInterval(timerInterval);
+  timerRunning = false;
+  timerStarted = false;
+  timerSeconds = 0;
+  document.getElementById('timer-display').textContent = '00:00';
+  document.getElementById('btn-start').style.display = '';
+  document.getElementById('btn-pause').style.display = 'none';
+  document.getElementById('btn-resume').style.display = 'none';
+  document.getElementById('btn-reset').style.display = 'none';
+  document.getElementById('ror-val').textContent = '--';
+  document.getElementById('dtr-val').textContent = '--';
+  resetTimeline();
+}
+
+// =====================================================================
+// TEMPERATURE UNIT
+// =====================================================================
+function toggleTempUnit() {
+  tempUnit = tempUnit === 'C' ? 'F' : 'C';
+  localStorage.setItem('tempUnit', tempUnit);
+  const label = document.getElementById('chart-unit-label');
+  if (label) label.textContent = '°' + tempUnit;
+  updateTempChart();
+}
+
+function convertTemp(val) {
+  if (!val) return val;
+  if (tempUnit === 'F') return Math.round(val * 9/5 + 32);
+  return val;
+}
+
+// =====================================================================
+// TIMELINE
+// =====================================================================
+function tlCapture() {
+  const labelInput = document.getElementById('tl-label-input');
+  const tempInput = document.getElementById('tl-temp-input');
+  const label = labelInput.value.trim() || ('Punto ' + (tlData.length + 1));
+  const tempRaw = parseFloat(tempInput.value) || null;
+  const entry = {
+    time: formatTime(timerSeconds),
+    seconds: timerSeconds,
+    label,
+    temp: tempRaw
+  };
+  tlData.push(entry);
+  labelInput.value = '';
+  tempInput.value = '';
+  renderTimeline();
+  updateTempChart();
+  updateROR();
+  updateDTR();
+}
+
+function renderTimeline() {
+  const list = document.getElementById('tl-list');
+  if (!list) return;
+  if (tlData.length === 0) {
+    list.innerHTML = `<div class="tl-empty" data-i18n="tl.empty">${t('tl.empty')}</div>`;
+    return;
+  }
+  list.innerHTML = tlData.map((pt, i) => `
+    <div class="tl-row">
+      <div class="tl-dot"></div>
+      <span class="tl-time">${pt.time}</span>
+      <span class="tl-label">${escHtml(pt.label)}</span>
+      <span class="tl-temp">${pt.temp != null ? convertTemp(pt.temp) + '°' + tempUnit : ''}</span>
+      <button class="tl-del" onclick="tlDelete(${i})" aria-label="Eliminar">✕</button>
+    </div>
+  `).join('');
+}
+
+function tlDelete(i) {
+  tlData.splice(i, 1);
+  renderTimeline();
+  updateTempChart();
+}
+
+function tlMove(from, to) {
+  const item = tlData.splice(from, 1)[0];
+  tlData.splice(to, 0, item);
+  renderTimeline();
+  updateTempChart();
+}
+
+function resetTimeline() {
+  tlData = [];
+  renderTimeline();
+  updateTempChart();
+}
+
+// =====================================================================
+// TEMPERATURE CHART (Canvas)
+// =====================================================================
+function updateTempChart() {
+  const canvas = document.getElementById('tempChart');
+  if (!canvas) return;
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.clientWidth || canvas.offsetWidth || 320;
+  const H = 160;
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+
+  // Colors from CSS vars (read from element)
+  const style = getComputedStyle(document.documentElement);
+  const accent = style.getPropertyValue('--accent').trim() || '#FF9500';
+  const text2 = style.getPropertyValue('--text2').trim() || 'rgba(60,60,67,.6)';
+  const text3 = style.getPropertyValue('--text3').trim() || 'rgba(60,60,67,.3)';
+  const surface2 = style.getPropertyValue('--surface2').trim() || '#F2F2F7';
+  const surface = style.getPropertyValue('--surface').trim() || '#fff';
+
+  const PAD = { top:16, right:16, bottom:36, left:44 };
+  const cW = W - PAD.left - PAD.right;
+  const cH = H - PAD.top - PAD.bottom;
+
+  // Clear
+  ctx.clearRect(0, 0, W, H);
+
+  // Points with temp data
+  const pts = tlData.filter(p => p.temp != null && p.seconds != null);
+
+  if (pts.length === 0) {
+    // Empty state
+    ctx.fillStyle = text3;
+    ctx.font = '13px -apple-system,BlinkMacSystemFont,sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Sin datos de temperatura', W/2, H/2);
+    // Draw axes anyway
+    ctx.strokeStyle = text3;
+    ctx.lineWidth = 0.5;
+    ctx.beginPath();
+    ctx.moveTo(PAD.left, PAD.top);
+    ctx.lineTo(PAD.left, PAD.top + cH);
+    ctx.lineTo(PAD.left + cW, PAD.top + cH);
+    ctx.stroke();
+    return;
+  }
+
+  // Compute min/max
+  const temps = pts.map(p => p.temp);
+  const times = pts.map(p => p.seconds);
+  const rawMinT = Math.min(...temps);
+  const rawMaxT = Math.max(...temps);
+  const minT = Math.max(0, rawMinT - 20);
+  const maxT = rawMaxT + 20;
+  const minSec = 0;
+  const maxSec = Math.max(...times);
+
+  const xScale = s => PAD.left + (maxSec > 0 ? (s - minSec) / (maxSec - minSec) : 0) * cW;
+  const yScale = t => PAD.top + cH - ((t - minT) / (maxT - minT)) * cH;
+
+  // Grid lines
+  ctx.strokeStyle = text3;
+  ctx.lineWidth = 0.5;
+  const tempStep = Math.ceil((maxT - minT) / 4 / 10) * 10;
+  for (let temp = Math.ceil(minT / tempStep) * tempStep; temp <= maxT; temp += tempStep) {
+    const y = yScale(temp);
+    ctx.beginPath();
+    ctx.moveTo(PAD.left, y);
+    ctx.lineTo(PAD.left + cW, y);
+    ctx.stroke();
+    // Label
+    ctx.fillStyle = text2;
+    ctx.font = '10px -apple-system,BlinkMacSystemFont,sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText((tempUnit === 'F' ? Math.round(temp*9/5+32) : temp) + '°', PAD.left - 4, y + 3);
+  }
+
+  // Time axis labels
+  ctx.fillStyle = text2;
+  ctx.font = '10px -apple-system,BlinkMacSystemFont,sans-serif';
+  ctx.textAlign = 'center';
+  const timeStep = maxSec <= 300 ? 60 : maxSec <= 900 ? 120 : 180;
+  for (let s = 0; s <= maxSec; s += timeStep) {
+    const x = xScale(s);
+    ctx.fillText(formatTime(s), x, PAD.top + cH + 14);
+    ctx.strokeStyle = text3;
+    ctx.lineWidth = 0.5;
+    ctx.beginPath();
+    ctx.moveTo(x, PAD.top + cH);
+    ctx.lineTo(x, PAD.top + cH + 4);
+    ctx.stroke();
+  }
+
+  // Axes
+  ctx.strokeStyle = text2;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(PAD.left, PAD.top);
+  ctx.lineTo(PAD.left, PAD.top + cH);
+  ctx.lineTo(PAD.left + cW, PAD.top + cH);
+  ctx.stroke();
+
+  if (pts.length < 2) {
+    // Single point dot
+    const x = xScale(pts[0].seconds);
+    const y = yScale(pts[0].temp);
+    ctx.beginPath();
+    ctx.arc(x, y, 5, 0, Math.PI*2);
+    ctx.fillStyle = accent;
+    ctx.fill();
+    return;
+  }
+
+  // Build bezier path
+  const coords = pts.map(p => ({ x: xScale(p.seconds), y: yScale(p.temp) }));
+
+  // Gradient fill
+  const grad = ctx.createLinearGradient(0, PAD.top, 0, PAD.top + cH);
+  grad.addColorStop(0, accent.replace(')', ',0.35)').replace('rgb','rgba').replace('#FF9500','rgba(255,149,0,0.35)').replace('#FF9F0A','rgba(255,159,10,0.35)'));
+  grad.addColorStop(1, 'rgba(255,149,0,0)');
+
+  ctx.beginPath();
+  ctx.moveTo(coords[0].x, PAD.top + cH);
+  ctx.lineTo(coords[0].x, coords[0].y);
+  for (let i = 1; i < coords.length; i++) {
+    const prev = coords[i-1];
+    const curr = coords[i];
+    const cx = (prev.x + curr.x) / 2;
+    ctx.bezierCurveTo(cx, prev.y, cx, curr.y, curr.x, curr.y);
+  }
+  ctx.lineTo(coords[coords.length-1].x, PAD.top + cH);
+  ctx.closePath();
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // Curve line
+  ctx.beginPath();
+  ctx.moveTo(coords[0].x, coords[0].y);
+  for (let i = 1; i < coords.length; i++) {
+    const prev = coords[i-1];
+    const curr = coords[i];
+    const cx = (prev.x + curr.x) / 2;
+    ctx.bezierCurveTo(cx, prev.y, cx, curr.y, curr.x, curr.y);
+  }
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 2.5;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+
+  // Dots & labels
+  coords.forEach((c, i) => {
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, 4, 0, Math.PI*2);
+    ctx.fillStyle = accent;
+    ctx.fill();
+    ctx.strokeStyle = surface;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Dot label
+    const label = pts[i].label;
+    if (label) {
+      ctx.fillStyle = text2;
+      ctx.font = '9px -apple-system,BlinkMacSystemFont,sans-serif';
+      ctx.textAlign = 'center';
+      const labelY = c.y > PAD.top + 20 ? c.y - 10 : c.y + 16;
+      ctx.fillText(label.substring(0,8), c.x, labelY);
+    }
+  });
+}
+
+// =====================================================================
+// WEIGHT & YIELD CALCULATOR
+// =====================================================================
+function calcYield() {
+  const green = parseFloat(document.getElementById('wt-green').value) || 0;
+  const roasted = parseFloat(document.getElementById('wt-roasted').value) || 0;
+  const row = document.getElementById('yield-result-row');
+  const res = document.getElementById('yield-result');
+  if (green > 0 && roasted > 0) {
+    const loss = green - roasted;
+    const pct = ((loss / green) * 100).toFixed(1);
+    res.textContent = `Merma: ${loss.toFixed(0)}g (${pct}%)`;
+    row.style.display = '';
+  } else {
+    row.style.display = 'none';
+  }
+}
+
+// =====================================================================
+// AGTRON
+// =====================================================================
+function updateAgtron() {
+  const val = parseFloat(document.getElementById('agtron-val').value);
+  const swatch = document.getElementById('agtron-swatch');
+  if (!swatch) return;
+  if (isNaN(val)) { swatch.style.background = 'var(--surface3)'; return; }
+  // Agtron 25=very dark, 95=very light (green tones)
+  const clamped = Math.max(25, Math.min(95, val));
+  const t = (clamped - 25) / 70; // 0=dark, 1=light
+  const r = Math.round(20 + t * 80);
+  const g = Math.round(12 + t * 40);
+  const b = Math.round(5 + t * 10);
+  swatch.style.background = `rgb(${r},${g},${b})`;
+}
+
+// =====================================================================
+// STAR RATING
+// =====================================================================
+function setRating(n) {
+  currentRating = n;
+  document.querySelectorAll('#star-row .star').forEach((s, i) => {
+    s.textContent = i < n ? '★' : '☆';
+    s.style.color = i < n ? 'var(--accent)' : 'var(--text3)';
+  });
+}
+
+// =====================================================================
+// ROR ENGINE
+// =====================================================================
+function updateROR() {
+  const pts = tlData.filter(p => p.temp != null && p.seconds != null);
+  if (pts.length < 2) { document.getElementById('ror-val').textContent = '--'; return; }
+  const last = pts[pts.length - 1];
+  const prev = pts[pts.length - 2];
+  const dt = (last.seconds - prev.seconds) / 60;
+  if (dt === 0) { document.getElementById('ror-val').textContent = '--'; return; }
+  const dTemp = last.temp - prev.temp;
+  const ror = (dTemp / dt).toFixed(1);
+  document.getElementById('ror-val').textContent = ror;
+}
+
+// =====================================================================
+// DTR ENGINE
+// =====================================================================
+function updateDTR() {
+  // DTR = Development Time Ratio
+  // Find first crack point by label match
+  const fc = tlData.find(p => /crack|1c|fc|primer/i.test(p.label));
+  if (!fc || timerSeconds === 0) { document.getElementById('dtr-val').textContent = '--'; return; }
+  const devTime = timerSeconds - fc.seconds;
+  const dtr = ((devTime / timerSeconds) * 100).toFixed(1);
+  document.getElementById('dtr-val').textContent = dtr;
+}
+
+// =====================================================================
+// OPTIONAL MODULES
+// =====================================================================
+const MODULE_DEFS = [
+  { id: 'cupping', labelKey: 'module.cupping', icon: '' },
+];
+
+function renderModules() {
+  const list = document.getElementById('modules-list');
+  if (!list) return;
+  list.innerHTML = MODULE_DEFS.map(m => `
+    <div class="module-toggle-row">
+      <span class="module-name">${m.icon} ${t(m.labelKey)}</span>
+      <button class="ios-toggle ${enabledModules.includes(m.id) ? 'on' : ''}"
+        onclick="toggleModule('${m.id}')" aria-label="${t(m.labelKey)}"></button>
+    </div>
+  `).join('');
+}
+
+function toggleModule(id) {
+  if (enabledModules.includes(id)) {
+    disableModule(id);
+  } else {
+    enableModule(id);
+  }
+  localStorage.setItem('enabledModules', JSON.stringify(enabledModules));
+  renderModules();
+}
+
+function enableModule(id) {
+  if (!enabledModules.includes(id)) enabledModules.push(id);
+  const panel = document.getElementById('panel-' + id);
+  if (panel) panel.style.display = '';
+  if (id === 'cupping') renderFlavorTags();
+}
+
+function disableModule(id) {
+  enabledModules = enabledModules.filter(m => m !== id);
+  const panel = document.getElementById('panel-' + id);
+  if (panel) panel.style.display = 'none';
+}
+
+// =====================================================================
+// CUPPING NOTES
+// =====================================================================
+function renderFlavorTags() {
+  const grid = document.getElementById('flavor-tags-grid');
+  if (!grid) return;
+  grid.innerHTML = FLAVOR_TAGS.map(tag => `
+    <button class="flavor-tag ${selectedFlavorTags.includes(tag) ? 'selected' : ''}"
+      onclick="toggleFlavorTag('${tag}')">${tag}</button>
+  `).join('');
+}
+
+function toggleFlavorTag(tag) {
+  if (selectedFlavorTags.includes(tag)) {
+    selectedFlavorTags = selectedFlavorTags.filter(t => t !== tag);
+  } else {
+    selectedFlavorTags.push(tag);
+  }
+  renderFlavorTags();
+}
+
+function updateCuppingScore(attr, value) {
+  cuppingScores[attr] = parseFloat(value);
+  const el = document.getElementById('val-' + attr);
+  if (el) el.textContent = value;
+}
+
+// =====================================================================
+// SAVE ROAST
+// =====================================================================
+function saveRoast() {
+  const getVal = id => { const el = document.getElementById(id); return el ? el.value : ''; };
+
+  const roast = {
+    id: Date.now().toString(),
+    date: getVal('roast-date'),
+    origin: getVal('roast-origin'),
+    farm: getVal('roast-farm'),
+    varietal: getVal('roast-varietal'),
+    process: getVal('roast-process'),
+    altitude: getVal('roast-altitude'),
+    profile: getVal('roast-profile'),
+    machine: getVal('roast-machine'),
+    batch: getVal('roast-batch'),
+    chargeTemp: getVal('roast-charge-temp'),
+    dropTemp: getVal('roast-drop-temp'),
+    timerSeconds,
+    timeline: JSON.parse(JSON.stringify(tlData)),
+    weightGreen: getVal('wt-green'),
+    weightRoasted: getVal('wt-roasted'),
+    agtron: getVal('agtron-val'),
+    rating: currentRating,
+    notes: getVal('notes-input'),
+    cupping: enabledModules.includes('cupping') ? {
+      flavorTags: [...selectedFlavorTags],
+      scores: {...cuppingScores},
+      scaScore: getVal('sca-score')
+    } : null,
+    tempUnit
+  };
+
+  roasts.unshift(roast);
+  localStorage.setItem('roasts', JSON.stringify(roasts));
+  showToast(t('toast.saved'));
+}
+
+// =====================================================================
+// CLEAR FORM
+// =====================================================================
+function clearForm() {
+  ['roast-origin','roast-farm','roast-varietal','roast-process','roast-altitude',
+   'roast-machine','roast-batch','roast-charge-temp','roast-drop-temp',
+   'notes-input','wt-green','wt-roasted','agtron-val','sca-score'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  const dateEl = document.getElementById('roast-date');
+  if (dateEl) dateEl.value = new Date().toISOString().split('T')[0];
+  setRating(0);
+  updateAgtron();
+  calcYield();
+  resetTimer();
+  selectedFlavorTags = [];
+  cuppingScores = {acidity:7,sweetness:7,body:7,finish:7};
+  ['acidity','sweetness','body','finish'].forEach(a => {
+    const sl = document.getElementById('slider-' + a);
+    if (sl) sl.value = 7;
+    const vl = document.getElementById('val-' + a);
+    if (vl) vl.textContent = '7';
+  });
+  renderFlavorTags();
+  showToast(t('toast.cleared'));
+}
+
+// =====================================================================
+// HISTORY RENDER
+// =====================================================================
+function renderHistory() {
+  const container = document.getElementById('page-history-list');
+  if (!container) return;
+  const query = (document.getElementById('history-search')?.value || '').toLowerCase();
+
+  let filtered = roasts;
+  if (query) {
+    filtered = roasts.filter(r =>
+      [r.origin, r.farm, r.varietal, r.process, r.machine, r.notes, r.date]
+        .some(v => v && v.toLowerCase().includes(query))
+    );
+  }
+
+  if (filtered.length === 0) {
+    container.innerHTML = `<div style="text-align:center;padding:60px 16px;color:var(--text2);font-size:16px;">
+      ${query ? 'Sin resultados' : 'Sin tuestos guardados'}</div>`;
+    return;
+  }
+
+  container.innerHTML = filtered.map(r => {
+    const stars = '★'.repeat(r.rating || 0) + '☆'.repeat(5 - (r.rating || 0));
+    const time = r.timerSeconds ? formatTime(r.timerSeconds) : '--';
+    const metaChips = [
+      r.profile ? t('profile.' + r.profile) : null,
+      r.varietal,
+      r.process,
+      r.machine
+    ].filter(Boolean).map(m => `<span class="meta-chip">${escHtml(m)}</span>`).join('');
+    return `
+    <div class="history-card">
+      <div class="history-card-header">
+        <div>
+          <div class="history-card-title">${escHtml(r.origin || 'Sin origen')}${r.farm ? ' · ' + escHtml(r.farm) : ''}</div>
+          <div class="history-card-date">${r.date || ''} · ${time}</div>
+        </div>
+        <div style="font-size:18px;color:var(--accent);white-space:nowrap">${stars}</div>
+      </div>
+      ${metaChips ? `<div class="history-card-body"><div class="history-meta">${metaChips}</div></div>` : ''}
+      <div class="history-card-actions">
+        <button class="btn-secondary btn-sm" onclick="openModal('${r.id}')">Ver detalle</button>
+        <button class="btn-danger btn-sm" onclick="deleteRoast('${r.id}')">Eliminar</button>
+      </div>
+    </div>
+    `;
+  }).join('');
+}
+
+// =====================================================================
+// DELETE ROAST
+// =====================================================================
+function deleteRoast(id) {
+  roasts = roasts.filter(r => r.id !== id);
+  localStorage.setItem('roasts', JSON.stringify(roasts));
+  renderHistory();
+  showToast(t('toast.deleted'));
+}
+
+function deleteModalRoast() {
+  if (!currentModalRoastId) return;
+  deleteRoast(currentModalRoastId);
+  closeModal();
+}
+
+// =====================================================================
+// MODAL (Roast Detail)
+// =====================================================================
+function openModal(id) {
+  const roast = roasts.find(r => r.id === id);
+  if (!roast) return;
+  currentModalRoastId = id;
+  document.getElementById('modal-title').textContent = (roast.origin || 'Tueste') + (roast.date ? ' · ' + roast.date : '');
+
+  let html = '';
+  const row = (label, val) => val ? `<div class="form-row"><span class="row-label">${label}</span><span class="row-value">${escHtml(String(val))}</span></div>` : '';
+
+  html += '<div class="ios-section" style="margin:0 0 12px;">';
+  html += row('Origen', roast.origin);
+  html += row('Finca', roast.farm);
+  html += row('Varietal', roast.varietal);
+  html += row('Proceso', roast.process);
+  html += row('Perfil', roast.profile ? t('profile.' + roast.profile) : null);
+  html += row('Máquina', roast.machine);
+  html += row('Tiempo', roast.timerSeconds ? formatTime(roast.timerSeconds) : null);
+  html += row('Verde (g)', roast.weightGreen);
+  html += row('Tostado (g)', roast.weightRoasted);
+  if (roast.weightGreen && roast.weightRoasted) {
+    const loss = ((roast.weightGreen - roast.weightRoasted) / roast.weightGreen * 100).toFixed(1);
+    html += row('Merma', loss + '%');
+  }
+  html += row('Agtron', roast.agtron);
+  html += row('Puntuación', roast.rating ? '★'.repeat(roast.rating) : null);
+  html += '</div>';
+
+  if (roast.timeline && roast.timeline.length > 0) {
+    html += '<div class="ios-section" style="margin:0 0 12px;">';
+    html += '<div class="section-header"><span class="section-title">Línea de tiempo</span></div>';
+    roast.timeline.forEach(pt => {
+      html += `<div class="tl-row">
+        <div class="tl-dot"></div>
+        <span class="tl-time">${pt.time}</span>
+        <span class="tl-label">${escHtml(pt.label)}</span>
+        <span class="tl-temp">${pt.temp != null ? pt.temp + '°' + (roast.tempUnit || 'C') : ''}</span>
+      </div>`;
+    });
+    html += '</div>';
+  }
+
+  if (roast.cupping) {
+    html += '<div class="ios-section" style="margin:0 0 12px;">';
+    html += '<div class="section-header"><span class="section-title">Notas de Cata</span></div>';
+    if (roast.cupping.flavorTags && roast.cupping.flavorTags.length > 0) {
+      html += '<div class="flavor-tags-grid">' +
+        roast.cupping.flavorTags.map(tg => `<span class="flavor-tag selected">${escHtml(tg)}</span>`).join('') +
+        '</div>';
+    }
+    if (roast.cupping.scores) {
+      const sc = roast.cupping.scores;
+      html += `<div style="padding:8px 16px;font-size:13px;color:var(--text2);">
+        Acidez: ${sc.acidity} · Dulzor: ${sc.sweetness} · Cuerpo: ${sc.body} · Final: ${sc.finish}
+      </div>`;
+    }
+    if (roast.cupping.scaScore) {
+      html += row('Puntaje SCA', roast.cupping.scaScore);
+    }
+    html += '</div>';
+  }
+
+  if (roast.notes) {
+    html += `<div class="ios-section" style="margin:0;"><div style="padding:12px 16px;font-size:15px;color:var(--text)">${escHtml(roast.notes)}</div></div>`;
+  }
+
+  document.getElementById('modal-body').innerHTML = html;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal(e) {
+  if (e && e.target !== document.getElementById('modal-overlay')) return;
+  document.getElementById('modal-overlay').classList.remove('open');
+  currentModalRoastId = null;
+}
+
+// =====================================================================
+// EXPORT JSON
+// =====================================================================
+function exportJSON() {
+  const data = JSON.stringify(roasts, null, 2);
+  if (window.electronAPI && window.electronAPI.saveFile) {
+    window.electronAPI.saveFile('roasts.json', data);
+  } else {
+    downloadFile('roasts_' + dateStr() + '.json', data, 'application/json');
+  }
+  showToast(t('toast.exported'));
+}
+
+// =====================================================================
+// EXPORT CSV
+// =====================================================================
+function exportCSV() {
+  const headers = ['id','date','origin','farm','varietal','process','altitude','profile','machine',
+    'batch','chargeTemp','dropTemp','timerSeconds','weightGreen','weightRoasted','agtron','rating','notes'];
+  const rows = roasts.map(r => headers.map(h => {
+    const v = r[h] !== undefined ? String(r[h]) : '';
+    return '"' + v.replace(/"/g,'""') + '"';
+  }).join(','));
+  const csv = [headers.join(','), ...rows].join('\n');
+  if (window.electronAPI && window.electronAPI.saveFile) {
+    window.electronAPI.saveFile('roasts.csv', csv);
+  } else {
+    downloadFile('roasts_' + dateStr() + '.csv', csv, 'text/csv');
+  }
+  showToast(t('toast.exported'));
+}
+
+function downloadFile(filename, content, mimeType) {
+  const blob = new Blob([content], {type: mimeType});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function dateStr() {
+  return new Date().toISOString().split('T')[0];
+}
+
+// =====================================================================
+// IMPORT JSON
+// =====================================================================
+function importJSON() {
+  document.getElementById('import-file-input').click();
+}
+
+function handleImport(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (Array.isArray(data)) {
+        // Merge, dedup by id
+        const existingIds = new Set(roasts.map(r => r.id));
+        data.forEach(r => { if (!existingIds.has(r.id)) roasts.push(r); });
+        roasts.sort((a,b) => (b.date||'').localeCompare(a.date||''));
+        localStorage.setItem('roasts', JSON.stringify(roasts));
+        showToast(t('toast.imported') + ` (${data.length})`);
+        renderHistory();
+      } else {
+        showToast(t('toast.error') + ': formato inválido');
+      }
+    } catch(err) {
+      showToast(t('toast.error') + ': ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+// =====================================================================
+// BEAN CATALOG
+// =====================================================================
+function renderCatalog() {
+  const list = document.getElementById('catalog-list');
+  if (!list) return;
+  if (beans.length === 0) {
+    list.innerHTML = `<div class="catalog-empty">
+      
+      <div class="catalog-empty-text">Sin lotes registrados</div>
+    </div>`;
+    return;
+  }
+  list.innerHTML = beans.map(b => `
+    <div class="bean-card">
+      <div class="bean-card-header">
+        <div>
+          <div class="bean-card-title">${escHtml(b.name || 'Sin nombre')}</div>
+          <div class="bean-card-sub">${escHtml(b.origin || '')}${b.varietal ? ' · ' + escHtml(b.varietal) : ''}</div>
+        </div>
+        
+      </div>
+      <div class="bean-card-body">
+        <div class="bean-meta">
+          ${b.process ? `<span class="bean-chip">${escHtml(b.process)}</span>` : ''}
+          ${b.humidity ? `<span class="bean-chip">${b.humidity}% hum.</span>` : ''}
+          ${b.date ? `<span class="bean-chip">${b.date}</span>` : ''}
+        </div>
+        ${b.stock ? `<div class="bean-stock">Stock: <strong>${b.stock}g</strong></div>` : ''}
+        ${b.notes ? `<div style="font-size:13px;color:var(--text2);margin-top:6px;">${escHtml(b.notes)}</div>` : ''}
+      </div>
+      <div class="bean-card-actions">
+        <button class="btn-secondary btn-sm" onclick="openBeanModal('${b.id}')">Editar</button>
+        <button class="btn-danger btn-sm" onclick="deleteBean(event,'${b.id}')">Eliminar</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openNewBeanModal() {
+  document.getElementById('bean-modal-title').textContent = 'Nuevo Lote';
+  document.getElementById('bean-modal-id').value = '';
+  ['bean-name','bean-origin','bean-varietal','bean-process','bean-humidity','bean-stock','bean-date','bean-notes'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  document.getElementById('bean-delete-btn').style.display = 'none';
+  document.getElementById('bean-modal-overlay').classList.add('open');
+}
+
+function openBeanModal(id) {
+  const bean = beans.find(b => b.id === id);
+  if (!bean) return;
+  document.getElementById('bean-modal-title').textContent = 'Editar Lote';
+  document.getElementById('bean-modal-id').value = id;
+  document.getElementById('bean-name').value = bean.name || '';
+  document.getElementById('bean-origin').value = bean.origin || '';
+  document.getElementById('bean-varietal').value = bean.varietal || '';
+  document.getElementById('bean-process').value = bean.process || '';
+  document.getElementById('bean-humidity').value = bean.humidity || '';
+  document.getElementById('bean-stock').value = bean.stock || '';
+  document.getElementById('bean-date').value = bean.date || '';
+  document.getElementById('bean-notes').value = bean.notes || '';
+  document.getElementById('bean-delete-btn').style.display = '';
+  document.getElementById('bean-modal-overlay').classList.add('open');
+}
+
+function closeBeanModal(e) {
+  if (e && e.target !== document.getElementById('bean-modal-overlay')) return;
+  document.getElementById('bean-modal-overlay').classList.remove('open');
+}
+
+function saveBeanModal() {
+  const id = document.getElementById('bean-modal-id').value;
+  const bean = {
+    id: id || Date.now().toString(),
+    name: document.getElementById('bean-name').value,
+    origin: document.getElementById('bean-origin').value,
+    varietal: document.getElementById('bean-varietal').value,
+    process: document.getElementById('bean-process').value,
+    humidity: document.getElementById('bean-humidity').value,
+    stock: document.getElementById('bean-stock').value,
+    date: document.getElementById('bean-date').value,
+    notes: document.getElementById('bean-notes').value,
+  };
+  if (id) {
+    const idx = beans.findIndex(b => b.id === id);
+    if (idx !== -1) beans[idx] = bean;
+  } else {
+    beans.unshift(bean);
+  }
+  localStorage.setItem('beans', JSON.stringify(beans));
+  document.getElementById('bean-modal-overlay').classList.remove('open');
+  renderCatalog();
+  showToast(t('toast.beanSaved'));
+}
+
+function deleteBean(e, id) {
+  beans = beans.filter(b => b.id !== id);
+  localStorage.setItem('beans', JSON.stringify(beans));
+  renderCatalog();
+  showToast(t('toast.beanDeleted'));
+}
+
+function deleteBeanFromModal() {
+  const id = document.getElementById('bean-modal-id').value;
+  if (!id) return;
+  beans = beans.filter(b => b.id !== id);
+  localStorage.setItem('beans', JSON.stringify(beans));
+  document.getElementById('bean-modal-overlay').classList.remove('open');
+  renderCatalog();
+  showToast(t('toast.beanDeleted'));
+}
+
+// =====================================================================
+// TOAST
+// =====================================================================
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+// =====================================================================
+// PWA INSTALL BANNER
+// =====================================================================
+let installPrompt = null;
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  installPrompt = e;
+  if (!localStorage.getItem('installBannerClosed')) {
+    setTimeout(() => document.getElementById('install-banner').classList.add('show'), 2000);
+  }
+});
+
+function installPWA() {
+  if (installPrompt) {
+    installPrompt.prompt();
+    installPrompt.userChoice.then(() => { installPrompt = null; closeBanner(); });
+  }
+}
+
+function closeBanner() {
+  document.getElementById('install-banner').classList.remove('show');
+  localStorage.setItem('installBannerClosed', '1');
+}
+
+// =====================================================================
+// SERVICE WORKER
+// =====================================================================
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+
+// =====================================================================
+// UTILITY
+// =====================================================================
+function escHtml(str) {
+  if (typeof str !== 'string') return '';
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// =====================================================================
+// RESIZE HANDLER (redraw chart)
+// =====================================================================
+let resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(updateTempChart, 100);
+});
+
+// =====================================================================
+// INIT
+// =====================================================================
+(function init() {
+  // Apply theme
+  applyTheme();
+
+  // Apply language
+  document.documentElement.lang = currentLang;
+
+  // Render draggable fields
+  renderFields();
+
+  // Apply collapsed panel state
+  applyCollapsedState();
+
+  // Apply panel order
+  applyPanelOrder();
+
+  // Init panel drag
+  initPanelDrag();
+
+  // Render modules
+  renderModules();
+
+  // Apply enabled modules
+  enabledModules.forEach(id => enableModule(id));
+
+  // Apply translations
+  applyTranslations();
+
+  // Set today's date
+  const dateEl = document.getElementById('roast-date');
+  if (dateEl && !dateEl.value) dateEl.value = new Date().toISOString().split('T')[0];
+
+  // Update chart unit label
+  const unitLabel = document.getElementById('chart-unit-label');
+  if (unitLabel) unitLabel.textContent = '°' + tempUnit;
+
+  // Initial chart render
+  updateTempChart();
+
+  // Agtron initial
+  updateAgtron();
+
+  // Flavor tags initial
+  renderFlavorTags();
+})();
+</script>
+</body>
+</html>
