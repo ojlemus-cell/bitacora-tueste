@@ -1,7 +1,7 @@
 {
-  "name": "Bitácora de Tueste",
-  "short_name": "Tueste",
-  "description": "Registro profesional de tueste de café — SCA",
+  "name": "Roast Journal",
+  "short_name": "Roast Journal",
+  "description": "Professional coffee roasting log — SCA",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "portrait",
