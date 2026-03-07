@@ -300,12 +300,51 @@ html.theme-dark .tab-bar{background:rgba(28,28,30,.92);}
 #tempChart{display:block;width:100%;}
 
 /* ===== TIMELINE ===== */
+.sca-events-grid{
+  display:flex;gap:5px;flex-wrap:wrap;
+  padding:10px 16px;
+  border-bottom:0.5px solid var(--sep);
+}
+.sca-btn{
+  flex:1;min-width:52px;
+  padding:7px 4px;
+  border-radius:var(--radius-sm);
+  background:var(--surface2);
+  color:var(--text2);
+  font-family:var(--font);
+  font-size:11px;font-weight:700;
+  text-align:center;cursor:pointer;
+  transition:all .15s;
+  letter-spacing:.02em;
+  user-select:none;
+}
+.sca-btn:active{opacity:.7;}
+.sca-btn.captured{
+  background:var(--accent);
+  color:#fff;
+}
 .tl-capture-row{
   display:flex;gap:8px;
   padding:12px 16px;
   border-bottom:0.5px solid var(--sep);
   align-items:center;
 }
+
+/* ===== WEIGHT UNIT TOGGLE ===== */
+.wt-unit-row{
+  display:flex;align-items:center;gap:6px;
+  padding:10px 16px 4px;
+}
+.wt-unit-lbl{font-size:11px;color:var(--text3);margin-right:2px;}
+.wt-unit-btn{
+  padding:3px 10px;
+  border-radius:var(--radius-sm);
+  background:var(--surface2);
+  color:var(--text2);
+  font-size:12px;font-weight:600;
+  cursor:pointer;transition:all .15s;
+}
+.wt-unit-btn.active{background:var(--accent);color:#fff;}
 .tl-input{
   flex:1;border:none;background:var(--surface2);
   border-radius:var(--radius-sm);
@@ -814,6 +853,19 @@ html.theme-dark .tab-bar{background:rgba(28,28,30,.92);}
       <span class="panel-chevron">›</span>
     </div>
     <div class="panel-body">
+      <!-- SCA Quick-Capture Buttons -->
+      <div class="sca-events-grid">
+        <button class="sca-btn" id="sca-charge"   onclick="tlCaptureEvent('Charge','sca-charge')"   data-i18n="sca.charge">Charge</button>
+        <button class="sca-btn" id="sca-tp"        onclick="tlCaptureEvent('Turning Point','sca-tp')" data-i18n="sca.tp">TP</button>
+        <button class="sca-btn" id="sca-yellow"    onclick="tlCaptureEvent('Yellowing','sca-yellow')" data-i18n="sca.yellow">Yellow</button>
+        <button class="sca-btn" id="sca-cinnamon"  onclick="tlCaptureEvent('Cinnamon','sca-cinnamon')" data-i18n="sca.cinnamon">Cinnamon</button>
+        <button class="sca-btn" id="sca-1c"        onclick="tlCaptureEvent('1st Crack','sca-1c')"    data-i18n="sca.c1">1C</button>
+        <button class="sca-btn" id="sca-end1c"     onclick="tlCaptureEvent('End Crack','sca-end1c')" data-i18n="sca.end1c">End 1C</button>
+        <button class="sca-btn" id="sca-2c"        onclick="tlCaptureEvent('2nd Crack','sca-2c')"    data-i18n="sca.c2">2C</button>
+        <button class="sca-btn" id="sca-end2c"     onclick="tlCaptureEvent('End 2C','sca-end2c')"    data-i18n="sca.end2c">End 2C</button>
+        <button class="sca-btn" id="sca-drop"      onclick="tlCaptureEvent('Drop','sca-drop')"       data-i18n="sca.drop">Drop</button>
+      </div>
+      <!-- Free-form capture row -->
       <div class="tl-capture-row">
         <input class="tl-input" id="tl-label-input" placeholder="Evento (ej. Crack1)" data-i18n-placeholder="tl.labelPlaceholder"/>
         <input class="tl-input" id="tl-temp-input" type="number" placeholder="Temp" style="max-width:80px" data-i18n-placeholder="tl.tempPlaceholder"/>
@@ -847,13 +899,20 @@ html.theme-dark .tab-bar{background:rgba(28,28,30,.92);}
       <span class="panel-chevron">›</span>
     </div>
     <div class="panel-body">
-      <div class="form-row">
-        <span class="row-label" data-i18n="yield.green">Verde (g)</span>
-        <input class="form-input" id="wt-green" type="number" placeholder="0" oninput="calcYield()"/>
+      <!-- Weight unit selector -->
+      <div class="wt-unit-row">
+        <span class="wt-unit-lbl">Unidad:</span>
+        <button class="wt-unit-btn active" id="wt-btn-g"  onclick="setWeightUnit('g')">g</button>
+        <button class="wt-unit-btn"        id="wt-btn-kg" onclick="setWeightUnit('kg')">kg</button>
+        <button class="wt-unit-btn"        id="wt-btn-lb" onclick="setWeightUnit('lb')">lb</button>
       </div>
       <div class="form-row">
-        <span class="row-label" data-i18n="yield.roasted">Tostado (g)</span>
-        <input class="form-input" id="wt-roasted" type="number" placeholder="0" oninput="calcYield()"/>
+        <span class="row-label" id="lbl-wt-green" data-i18n="yield.green">Verde (g)</span>
+        <input class="form-input" id="wt-green" type="number" step="any" placeholder="0" oninput="calcYield()"/>
+      </div>
+      <div class="form-row">
+        <span class="row-label" id="lbl-wt-roasted" data-i18n="yield.roasted">Tostado (g)</span>
+        <input class="form-input" id="wt-roasted" type="number" step="any" placeholder="0" oninput="calcYield()"/>
       </div>
       <div id="yield-result-row" style="display:none">
         <div class="yield-result" id="yield-result"></div>
@@ -1024,7 +1083,10 @@ const TRANSLATIONS = {
     'timer.start':'Iniciar','timer.pause':'Pausar','timer.resume':'Reanudar','timer.reset':'Reset',
     'tl.capture':'Capturar','tl.empty':'Sin puntos capturados',
     'tl.labelPlaceholder':'Evento (ej. Crack1)','tl.tempPlaceholder':'Temp',
-    'yield.green':'Verde (g)','yield.roasted':'Tostado (g)',
+    'sca.charge':'Charge','sca.tp':'TP','sca.yellow':'Yellow',
+    'sca.cinnamon':'Cinnamon','sca.c1':'1C','sca.end1c':'End 1C',
+    'sca.c2':'2C','sca.end2c':'End 2C','sca.drop':'Drop',
+    'yield.green':'Verde','yield.roasted':'Tostado','yield.unitLabel':'Unidad',
     'eval.agtron':'Agtron','eval.rating':'Puntuación',
     'eval.notesPlaceholder':'Notas de cata...',
     'action.save':'Guardar Tueste','action.clear':'Limpiar',
@@ -1059,7 +1121,10 @@ const TRANSLATIONS = {
     'timer.start':'Start','timer.pause':'Pause','timer.resume':'Resume','timer.reset':'Reset',
     'tl.capture':'Capture','tl.empty':'No points captured',
     'tl.labelPlaceholder':'Event (e.g. Crack1)','tl.tempPlaceholder':'Temp',
-    'yield.green':'Green (g)','yield.roasted':'Roasted (g)',
+    'sca.charge':'Charge','sca.tp':'TP','sca.yellow':'Yellow',
+    'sca.cinnamon':'Cinnamon','sca.c1':'1C','sca.end1c':'End 1C',
+    'sca.c2':'2C','sca.end2c':'End 2C','sca.drop':'Drop',
+    'yield.green':'Green','yield.roasted':'Roasted','yield.unitLabel':'Unit',
     'eval.agtron':'Agtron','eval.rating':'Rating',
     'eval.notesPlaceholder':'Cupping notes...',
     'action.save':'Save Roast','action.clear':'Clear',
@@ -1094,7 +1159,10 @@ const TRANSLATIONS = {
     'timer.start':'Iniciar','timer.pause':'Pausar','timer.resume':'Retomar','timer.reset':'Reset',
     'tl.capture':'Capturar','tl.empty':'Sem pontos capturados',
     'tl.labelPlaceholder':'Evento (ex. 1o Crack)','tl.tempPlaceholder':'Temp',
-    'yield.green':'Verde (g)','yield.roasted':'Torrado (g)',
+    'sca.charge':'Charge','sca.tp':'TP','sca.yellow':'Yellow',
+    'sca.cinnamon':'Cinnamon','sca.c1':'1C','sca.end1c':'End 1C',
+    'sca.c2':'2C','sca.end2c':'End 2C','sca.drop':'Drop',
+    'yield.green':'Verde','yield.roasted':'Torrado','yield.unitLabel':'Unidade',
     'eval.agtron':'Agtron','eval.rating':'Pontuação',
     'eval.notesPlaceholder':'Notas de cupping...',
     'action.save':'Salvar Torra','action.clear':'Limpar',
@@ -1133,6 +1201,13 @@ let timerRunning = false;
 let timerStarted = false;
 let currentRating = 0;
 let tempUnit = localStorage.getItem('tempUnit') || 'C';
+let weightUnit = localStorage.getItem('weightUnit') || 'g';
+const WT_TO_G = { g: 1, kg: 1000, lb: 453.592 };
+const SCA_BTN_IDS = {
+  'sca-charge': 'Charge', 'sca-tp': 'Turning Point', 'sca-yellow': 'Yellowing',
+  'sca-cinnamon': 'Cinnamon', 'sca-1c': '1st Crack', 'sca-end1c': 'End Crack',
+  'sca-2c': '2nd Crack', 'sca-end2c': 'End 2C', 'sca-drop': 'Drop'
+};
 let tlData = []; // {time, label, temp, seconds}
 let roasts = JSON.parse(localStorage.getItem('roasts') || '[]');
 let beans = JSON.parse(localStorage.getItem('beans') || '[]');
@@ -1662,6 +1737,29 @@ function tlDelete(i) {
   tlData.splice(i, 1);
   renderTimeline();
   updateTempChart();
+  updateScaBtnStates();
+}
+
+// Capture a pre-defined SCA event with one click
+function tlCaptureEvent(label, btnId) {
+  const tempInput = document.getElementById('tl-temp-input');
+  const tempRaw = parseFloat(tempInput.value) || null;
+  tlData.push({ time: formatTime(timerSeconds), seconds: timerSeconds, label, temp: tempRaw });
+  tempInput.value = '';
+  renderTimeline();
+  updateTempChart();
+  updateROR();
+  updateDTR();
+  updateScaBtnStates();
+}
+
+// Highlight SCA buttons that have already been captured
+function updateScaBtnStates() {
+  const captured = new Set(tlData.map(e => e.label));
+  Object.entries(SCA_BTN_IDS).forEach(([id, label]) => {
+    const btn = document.getElementById(id);
+    if (btn) btn.classList.toggle('captured', captured.has(label));
+  });
 }
 
 function tlMove(from, to) {
@@ -1675,6 +1773,7 @@ function resetTimeline() {
   tlData = [];
   renderTimeline();
   updateTempChart();
+  updateScaBtnStates();
 }
 
 // =====================================================================
@@ -1858,14 +1957,51 @@ function calcYield() {
   const roasted = parseFloat(document.getElementById('wt-roasted').value) || 0;
   const row = document.getElementById('yield-result-row');
   const res = document.getElementById('yield-result');
-  if (green > 0 && roasted > 0) {
+  if (green > 0 && roasted > 0 && roasted < green) {
     const loss = green - roasted;
     const pct = ((loss / green) * 100).toFixed(1);
-    res.textContent = `Merma: ${loss.toFixed(0)}g (${pct}%)`;
+    const dp = weightUnit === 'g' ? 0 : 3;
+    res.textContent = `Merma: ${loss.toFixed(dp)} ${weightUnit} (${pct}%)`;
     row.style.display = '';
   } else {
     row.style.display = 'none';
   }
+}
+
+// =====================================================================
+// WEIGHT UNITS
+// =====================================================================
+function setWeightUnit(unit) {
+  const prev = weightUnit;
+  weightUnit = unit;
+  localStorage.setItem('weightUnit', unit);
+
+  // Convert existing input values
+  ['wt-green', 'wt-roasted'].forEach(id => {
+    const el = document.getElementById(id);
+    const val = parseFloat(el.value);
+    if (!isNaN(val) && val > 0) {
+      const grams = val * WT_TO_G[prev];
+      el.value = (grams / WT_TO_G[unit]).toFixed(unit === 'g' ? 0 : 3);
+    }
+  });
+
+  // Update toggle buttons
+  ['g', 'kg', 'lb'].forEach(u => {
+    const btn = document.getElementById('wt-btn-' + u);
+    if (btn) btn.classList.toggle('active', u === unit);
+  });
+
+  updateWeightLabels();
+  calcYield();
+}
+
+function updateWeightLabels() {
+  const u = weightUnit;
+  const el1 = document.getElementById('lbl-wt-green');
+  const el2 = document.getElementById('lbl-wt-roasted');
+  if (el1) el1.textContent = el1.textContent.replace(/\s*\([^)]*\)\s*$/, '') + ` (${u})`;
+  if (el2) el2.textContent = el2.textContent.replace(/\s*\([^)]*\)\s*$/, '') + ` (${u})`;
 }
 
 // =====================================================================
@@ -2014,8 +2150,9 @@ function saveRoast() {
     dropTemp: getVal('roast-drop-temp'),
     timerSeconds,
     timeline: JSON.parse(JSON.stringify(tlData)),
-    weightGreen: getVal('wt-green'),
-    weightRoasted: getVal('wt-roasted'),
+    weightGreen: ((parseFloat(getVal('wt-green')) || 0) * WT_TO_G[weightUnit]).toFixed(1),
+    weightRoasted: ((parseFloat(getVal('wt-roasted')) || 0) * WT_TO_G[weightUnit]).toFixed(1),
+    weightUnit,
     agtron: getVal('agtron-val'),
     rating: currentRating,
     notes: getVal('notes-input'),
@@ -2507,6 +2644,9 @@ window.addEventListener('resize', () => {
 
   // Flavor tags initial
   renderFlavorTags();
+
+  // Apply saved weight unit (must run after applyTranslations so labels have base text)
+  setWeightUnit(weightUnit);
 })();
 </script>
 </body>

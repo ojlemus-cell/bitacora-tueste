@@ -1,0 +1,31 @@
+{
+  "name": "bitacora-tueste",
+  "version": "1.0.0",
+  "description": "Professional coffee roasting logbook",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --mac"
+  },
+  "build": {
+    "appId": "com.tueste.bitacora",
+    "productName": "Bitácora de Tueste",
+    "mac": {
+      "category": "public.app-category.food-and-drink",
+      "icon": "icons/icon-512.png",
+      "target": ["dmg", "zip"]
+    },
+    "files": [
+      "index.html",
+      "main.js",
+      "preload.js",
+      "sw.js",
+      "manifest.json",
+      "icons/**"
+    ]
+  },
+  "devDependencies": {
+    "electron": "^29.0.0",
+    "electron-builder": "^24.0.0"
+  }
+}
