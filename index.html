@@ -379,6 +379,91 @@ html.theme-dark .tab-bar{background:rgba(28,28,30,.92);}
   font-size:14px;color:var(--text3);
 }
 
+/* ===== ALARMS ===== */
+.alarm-section{border-top:0.5px solid var(--sep);}
+.alarm-hdr{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 16px;cursor:pointer;user-select:none;
+}
+.alarm-hdr-title{font-size:13px;font-weight:600;color:var(--text);}
+.alarm-prefs{display:flex;gap:6px;align-items:center;}
+.alarm-pref-btn{
+  padding:3px 8px;border-radius:var(--radius-sm);
+  background:var(--surface2);color:var(--text3);
+  font-size:13px;cursor:pointer;transition:all .15s;
+  border:1.5px solid transparent;
+}
+.alarm-pref-btn.active{border-color:var(--accent);color:var(--accent);}
+.alarm-body{padding:0 16px 12px;}
+.alarm-add-row{display:flex;gap:6px;margin-bottom:8px;align-items:center;}
+.alarm-time-inp{
+  width:72px;background:var(--surface2);border:none;
+  border-radius:var(--radius-sm);padding:7px 10px;
+  font-size:14px;font-family:var(--font);color:var(--text);
+  text-align:center;outline:none;
+}
+.alarm-label-inp{
+  flex:1;background:var(--surface2);border:none;
+  border-radius:var(--radius-sm);padding:7px 10px;
+  font-size:14px;font-family:var(--font);color:var(--text);outline:none;
+}
+.alarm-label-inp::placeholder,.alarm-time-inp::placeholder{color:var(--text3);}
+.alarm-row{
+  display:flex;align-items:center;gap:8px;
+  padding:6px 0;border-bottom:0.5px solid var(--sep);
+}
+.alarm-row:last-child{border-bottom:none;}
+.alarm-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);flex-shrink:0;}
+.alarm-dot.fired{background:var(--text3);}
+.alarm-t{font-size:13px;font-weight:700;color:var(--accent);min-width:44px;}
+.alarm-lbl{font-size:13px;color:var(--text2);flex:1;}
+.alarm-del{
+  width:24px;height:24px;border-radius:50%;flex-shrink:0;
+  background:rgba(255,59,48,.12);color:var(--red);
+  font-size:12px;display:flex;align-items:center;justify-content:center;
+}
+.alarm-empty{font-size:13px;color:var(--text3);padding:6px 0;}
+
+/* ===== FULLSCREEN ===== */
+.fs-btn{
+  padding:5px 10px;border-radius:var(--radius-sm);
+  background:var(--surface2);color:var(--text2);
+  font-size:13px;cursor:pointer;transition:all .15s;
+}
+.fs-btn:active{opacity:.7;}
+#fs-exit-btn{
+  display:none;position:fixed;top:16px;right:16px;z-index:9999;
+  background:rgba(0,0,0,.6);color:#fff;
+  padding:8px 14px;border-radius:20px;font-size:13px;
+  font-family:var(--font);font-weight:600;cursor:pointer;
+  backdrop-filter:blur(8px);
+}
+/* Fullscreen layout */
+:fullscreen .main-content > .panel:not(#panel-timer):not(#panel-timeline){display:none!important;}
+:-webkit-full-screen .main-content > .panel:not(#panel-timer):not(#panel-timeline){display:none!important;}
+:fullscreen #panel-timer .panel-header,
+:fullscreen #panel-timer .alarm-section,
+:fullscreen #panel-timer .ror-dtr-row{display:none!important;}
+:-webkit-full-screen #panel-timer .panel-header,
+:-webkit-full-screen #panel-timer .alarm-section,
+:-webkit-full-screen #panel-timer .ror-dtr-row{display:none!important;}
+:fullscreen #panel-timeline .panel-header,
+:fullscreen #panel-timeline .tl-capture-row,
+:fullscreen #panel-timeline #tl-list{display:none!important;}
+:-webkit-full-screen #panel-timeline .panel-header,
+:-webkit-full-screen #panel-timeline .tl-capture-row,
+:-webkit-full-screen #panel-timeline #tl-list{display:none!important;}
+:fullscreen #panel-timeline .panel-body,
+:-webkit-full-screen #panel-timeline .panel-body{max-height:none!important;}
+:fullscreen .timer-display{font-size:100px!important;letter-spacing:-2px!important;}
+:-webkit-full-screen .timer-display{font-size:100px!important;}
+:fullscreen .sca-btn{padding:14px 6px!important;font-size:13px!important;min-width:58px!important;}
+:-webkit-full-screen .sca-btn{padding:14px 6px!important;font-size:13px!important;}
+:fullscreen .timer-controls{gap:16px!important;}
+:-webkit-full-screen .timer-controls{gap:16px!important;}
+:fullscreen #fs-exit-btn{display:block!important;}
+:-webkit-full-screen #fs-exit-btn{display:block!important;}
+
 /* ===== YIELD CALCULATOR ===== */
 .yield-result{
   background:var(--accent-tint);
@@ -819,13 +904,34 @@ html.theme-dark .tab-bar{background:rgba(28,28,30,.92);}
           <div>
             <div class="dtr-chip">DTR: <span id="dtr-val">--</span>%</div>
           </div>
-          <div>
+          <div style="display:flex;gap:6px;">
             <button class="btn-secondary btn-sm" onclick="toggleTempUnit()" id="temp-unit-btn">°C / °F</button>
+            <button class="fs-btn" onclick="toggleFullscreen()" title="Pantalla completa">⛶</button>
           </div>
+        </div>
+      </div>
+      <!-- ALARM SECTION -->
+      <div class="alarm-section">
+        <div class="alarm-hdr" onclick="toggleAlarmSection()">
+          <span class="alarm-hdr-title"><span data-i18n="alarm.title">Alarmas</span></span>
+          <div class="alarm-prefs" onclick="event.stopPropagation()">
+            <button class="alarm-pref-btn" id="pref-sound"    onclick="toggleAlarmPref('sound')"     title="Sonido">Sound</button>
+            <button class="alarm-pref-btn" id="pref-vibrate"  onclick="toggleAlarmPref('vibration')" title="Vibración">Vibrar</button>
+          </div>
+        </div>
+        <div class="alarm-body" id="alarm-body" style="display:none;">
+          <div class="alarm-add-row">
+            <input class="alarm-time-inp" id="alarm-time-inp" type="text" placeholder="08:30" maxlength="5"/>
+            <input class="alarm-label-inp" id="alarm-label-inp" type="text" data-i18n-placeholder="alarm.notePlaceholder" placeholder="Nota (opcional)"/>
+            <button class="btn-primary btn-sm" onclick="addAlarm()">+</button>
+          </div>
+          <div id="alarm-list"></div>
         </div>
       </div>
     </div>
   </div>
+  <!-- Fullscreen exit button (shown only in fullscreen) -->
+  <button id="fs-exit-btn" onclick="toggleFullscreen()">✕ Salir</button>
 
   <!-- PANEL: TEMPERATURE CHART -->
   <div class="panel" id="panel-chart" data-panel="chart">
@@ -1105,6 +1211,9 @@ const TRANSLATIONS = {
     'field.chargeTemp':'Temp. carga','field.dropTemp':'Temp. descarga',
     'field.totalTime':'Tiempo total','field.development':'Desarrollo',
     'module.cupping':'Notas de Cata','module.ror':'ROR avanzado',
+    'alarm.title':'Alarmas','alarm.notePlaceholder':'Nota (opcional)',
+    'alarm.empty':'Sin alarmas configuradas','alarm.invalidTime':'Tiempo inválido (usa MM:SS)',
+    'toast.alarm':'Alarma',
     'toast.saved':'Tueste guardado','toast.cleared':'Formulario limpiado',
     'toast.deleted':'Eliminado','toast.exported':'Exportado',
     'toast.imported':'Importado','toast.error':'Error',
@@ -1143,6 +1252,9 @@ const TRANSLATIONS = {
     'field.chargeTemp':'Charge temp','field.dropTemp':'Drop temp',
     'field.totalTime':'Total time','field.development':'Development',
     'module.cupping':'Cupping Notes','module.ror':'Advanced ROR',
+    'alarm.title':'Alarms','alarm.notePlaceholder':'Note (optional)',
+    'alarm.empty':'No alarms set','alarm.invalidTime':'Invalid time (use MM:SS)',
+    'toast.alarm':'Alarm',
     'toast.saved':'Roast saved','toast.cleared':'Form cleared',
     'toast.deleted':'Deleted','toast.exported':'Exported',
     'toast.imported':'Imported','toast.error':'Error',
@@ -1181,6 +1293,9 @@ const TRANSLATIONS = {
     'field.chargeTemp':'Temp. carga','field.dropTemp':'Temp. descarga',
     'field.totalTime':'Tempo total','field.development':'Desenvolvimento',
     'module.cupping':'Notas de Cupping','module.ror':'ROR avançado',
+    'alarm.title':'Alarmes','alarm.notePlaceholder':'Nota (opcional)',
+    'alarm.empty':'Sem alarmes configurados','alarm.invalidTime':'Tempo inválido (use MM:SS)',
+    'toast.alarm':'Alarme',
     'toast.saved':'Torra salva','toast.cleared':'Formulário limpo',
     'toast.deleted':'Eliminado','toast.exported':'Exportado',
     'toast.imported':'Importado','toast.error':'Erro',
@@ -1633,6 +1748,7 @@ function startTimer() {
     document.getElementById('timer-display').textContent = formatTime(timerSeconds);
     updateROR();
     updateDTR();
+    checkAlarms();
   }, 1000);
   document.getElementById('btn-start').style.display = 'none';
   document.getElementById('btn-pause').style.display = '';
@@ -1655,6 +1771,7 @@ function resumeTimer() {
     document.getElementById('timer-display').textContent = formatTime(timerSeconds);
     updateROR();
     updateDTR();
+    checkAlarms();
   }, 1000);
   document.getElementById('btn-resume').style.display = 'none';
   document.getElementById('btn-pause').style.display = '';
@@ -1665,6 +1782,7 @@ function resetTimer() {
   timerRunning = false;
   timerStarted = false;
   timerSeconds = 0;
+  firedAlarms = new Set();
   document.getElementById('timer-display').textContent = '00:00';
   document.getElementById('btn-start').style.display = '';
   document.getElementById('btn-pause').style.display = 'none';
@@ -1673,6 +1791,133 @@ function resetTimer() {
   document.getElementById('ror-val').textContent = '--';
   document.getElementById('dtr-val').textContent = '--';
   resetTimeline();
+}
+
+// =====================================================================
+// ALARMS
+// =====================================================================
+let alarms     = JSON.parse(localStorage.getItem('alarms')     || '[]');
+let alarmPrefs = JSON.parse(localStorage.getItem('alarmPrefs') || '{"sound":true,"vibration":true}');
+let firedAlarms = new Set();
+
+function checkAlarms() {
+  alarms.forEach(a => {
+    if (a.seconds === timerSeconds && !firedAlarms.has(a.id)) {
+      firedAlarms.add(a.id);
+      triggerAlarm(a);
+      renderAlarms(); // refresh dot state
+    }
+  });
+}
+
+function triggerAlarm(alarm) {
+  const label = alarm.label || formatTime(alarm.seconds);
+  showToast(t('toast.alarm') + ': ' + label);
+  if (alarmPrefs.sound)     playBeep();
+  if (alarmPrefs.vibration) vibrateDevice();
+}
+
+function playBeep() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [[880, 0], [1100, 0.18], [880, 0.36]].forEach(([freq, delay]) => {
+      const osc  = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.frequency.value = freq;
+      osc.type = 'sine';
+      const t0 = ctx.currentTime + delay;
+      gain.gain.setValueAtTime(0.4, t0);
+      gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.15);
+      osc.start(t0);
+      osc.stop(t0 + 0.15);
+    });
+  } catch(e) {}
+}
+
+function vibrateDevice() {
+  if ('vibrate' in navigator) navigator.vibrate([200, 100, 200, 100, 400]);
+}
+
+function toggleAlarmSection() {
+  const body = document.getElementById('alarm-body');
+  if (body) body.style.display = body.style.display === 'none' ? '' : 'none';
+}
+
+function toggleAlarmPref(pref) {
+  alarmPrefs[pref] = !alarmPrefs[pref];
+  localStorage.setItem('alarmPrefs', JSON.stringify(alarmPrefs));
+  applyAlarmPrefBtns();
+}
+
+function applyAlarmPrefBtns() {
+  const s = document.getElementById('pref-sound');
+  const v = document.getElementById('pref-vibrate');
+  if (s) s.classList.toggle('active', alarmPrefs.sound);
+  if (v) v.classList.toggle('active', alarmPrefs.vibration);
+}
+
+function addAlarm() {
+  const timeEl  = document.getElementById('alarm-time-inp');
+  const labelEl = document.getElementById('alarm-label-inp');
+  const raw = timeEl.value.trim();
+  if (!raw) return;
+
+  let secs;
+  if (/^\d{1,2}:\d{2}$/.test(raw)) {
+    const [m, s] = raw.split(':').map(Number);
+    secs = m * 60 + s;
+  } else if (/^\d+$/.test(raw)) {
+    secs = parseInt(raw) * 60;
+  } else {
+    showToast(t('alarm.invalidTime')); return;
+  }
+  if (isNaN(secs) || secs <= 0) { showToast(t('alarm.invalidTime')); return; }
+
+  alarms.push({ id: Date.now().toString(), seconds: secs, label: labelEl.value.trim() });
+  alarms.sort((a, b) => a.seconds - b.seconds);
+  localStorage.setItem('alarms', JSON.stringify(alarms));
+  timeEl.value = '';
+  labelEl.value = '';
+  renderAlarms();
+}
+
+function removeAlarm(id) {
+  alarms = alarms.filter(a => a.id !== id);
+  localStorage.setItem('alarms', JSON.stringify(alarms));
+  renderAlarms();
+}
+
+function renderAlarms() {
+  const list = document.getElementById('alarm-list');
+  if (!list) return;
+  if (!alarms.length) {
+    list.innerHTML = `<div class="alarm-empty">${t('alarm.empty')}</div>`;
+    return;
+  }
+  list.innerHTML = alarms.map(a => `
+    <div class="alarm-row">
+      <div class="alarm-dot${firedAlarms.has(a.id) ? ' fired' : ''}"></div>
+      <span class="alarm-t">${formatTime(a.seconds)}</span>
+      <span class="alarm-lbl">${escHtml(a.label || '')}</span>
+      <button class="alarm-del" onclick="removeAlarm('${a.id}')">✕</button>
+    </div>
+  `).join('');
+}
+
+// =====================================================================
+// FULLSCREEN
+// =====================================================================
+function toggleFullscreen() {
+  if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+    const el = document.documentElement;
+    if (el.requestFullscreen)       el.requestFullscreen();
+    else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+  } else {
+    if (document.exitFullscreen)       document.exitFullscreen();
+    else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+  }
 }
 
 // =====================================================================
@@ -2647,6 +2892,10 @@ window.addEventListener('resize', () => {
 
   // Apply saved weight unit (must run after applyTranslations so labels have base text)
   setWeightUnit(weightUnit);
+
+  // Alarms
+  renderAlarms();
+  applyAlarmPrefBtns();
 })();
 </script>
 </body>
